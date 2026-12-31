@@ -63,6 +63,14 @@ export async function apiRequest<T = void>(
   });
 
   if (!res.ok) {
+    if (
+      res.status === 401 &&
+      typeof window !== "undefined" &&
+      !path.startsWith("/auth/") &&
+      !path.startsWith("/onboarding/")
+    ) {
+      window.dispatchEvent(new Event("retailflow:unauthorized"));
+    }
     let message = `Request failed (${res.status})`;
     let code: string | undefined;
     let details: unknown;

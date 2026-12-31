@@ -90,6 +90,8 @@ export function useRead<T>(path: string, initial: T) {
     queryKey: ["retail", user?.id, path],
     enabled: !!user && !!path && !API_CONFIG.useMocks,
     retry: false,
+    staleTime: 0,
+    refetchOnWindowFocus: true,
     queryFn: ({ signal }) => apiRequest<T>(path, { signal, cache: "no-store" }),
   });
   const feedback = q.error ? (

@@ -56,4 +56,16 @@ Import /v3/api-docs from the backend. Use a separate cookie jar per role. All pa
 
 ## Scope
 
-The frontend invitation handler consumes confirmation links. Existing demo data and unfinished UI pages elsewhere remain as received. Use these APIs directly for workflows awaiting UI integration. The service uses the existing Spring authentication and JPA account model plus parameterized JDBC for transactional retail queries. Reporting uses the PostgreSQL session date. This build does not automate backup scheduling, settlement, model monitoring or approval history for recommendations.
+The frontend uses Spring APIs in live mode. To start both services from the project root on Windows with Docker Desktop running, use `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\start-retailflow.ps1`. Stop both PowerShell processes with Ctrl+C. Use your local development database only. The service uses the existing Spring authentication and JPA account model plus parameterized JDBC for transactional retail queries. Reporting uses the PostgreSQL session date. This build does not automate backup scheduling, settlement, model monitoring or approval history for recommendations.
+
+## Demo workflow
+
+1. Sign in with the bootstrap admin and use the OTP in Mailpit. Add a store in Store Branches and a tax rule in System Settings.
+2. Invite a manager and cashier for that branch. Open their links from Mailpit in separate browser profiles and sign in with the corresponding OTP.
+3. Register a supplier from the sign-in page. Confirm their email, then approve the application from the administrator workspace.
+4. Add a product as manager. Create a purchase order for the approved supplier. Sign in as supplier, accept the order and mark it dispatched. Receive the goods as manager.
+5. Search for the SKU in POS and add it to the bill. Choose cash to test the receipt without an external payment provider. Check stock, transactions and profitability. Forecasts intentionally ignore today's unfinished sales.
+
+## Browser regression
+
+From frontend, run `bun test`, `bun run typecheck`, `bun run typecheck:tests`, `bun run build` and `bun run start --hostname 127.0.0.1`. In another frontend terminal, install Python Playwright in a virtual environment with `python -m pip install playwright`, then `python -m playwright install chromium` and `python tests/browser/routes.py`. The browser suite intercepts API traffic with fixtures to exercise route rendering, navigation, access restrictions and the checkout request. Run the PostgreSQL test and the demo workflow separately for real service verification.

@@ -1,13 +1,13 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { AuthShell } from "@/components/layout/AuthShell";
 import { Button } from "@/components/ui/Button";
 import { useAuth } from "@/hooks/useAuth";
 import { getDefaultDashboard } from "@/lib/authorization";
-import { verifyOtp } from "@/services/auth.service";
+import { requestOtp, verifyOtp } from "@/services/auth.service";
 import type { AuthError } from "@/types/auth.types";
 
 function OtpVerificationForm() {
@@ -20,6 +20,32 @@ function OtpVerificationForm() {
 
   const email = params.get("email") ?? "your email";
 
+  const [cooldown, setCooldown] = useState(60);
+  const [notice, setNotice] = useState("");
+  useEffect(() => {
+    if (!cooldown) return;
+    const timer = window.setTimeout(
+      () => setCooldown((n) => Math.max(0, n - 1)),
+      1000,
+    );
+    return () => window.clearTimeout(timer);
+  }, [cooldown]);
+  const resend = async () => {
+    if (loading || cooldown || !params.get("email")) return;
+    setLoading(true);
+    setError(null);
+    setNotice("");
+    try {
+      await requestOtp(email);
+      setCode("");
+      setCooldown(60);
+      setNotice("Check your inbox for the new code.");
+    } catch {
+      setError("Could not send a new code. Try again later.");
+    } finally {
+      setLoading(false);
+    }
+  };
   const handleVerify = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -68,12 +94,31 @@ function OtpVerificationForm() {
           </div>
         )}
 
-        <Button type="submit" size="lg" className="w-full" disabled={loading || code.length !== 6}>
+        <Button
+          type="submit"
+          size="lg"
+          className="w-full"
+          disabled={loading || code.length !== 6}
+        >
           {loading ? "Verifying..." : "Verify & Enter Workspace"}
         </Button>
 
         <div className="text-center">
-          <Link href="/login" className="text-xs font-medium text-primary hover:underline">
+          <button
+            type="button"
+            className="text-xs text-primary disabled:text-ink-muted"
+            disabled={!!cooldown || loading || !params.get("email")}
+            onClick={resend}
+          >
+            {cooldown ? "Resend in " + cooldown + "s" : "Resend code"}
+          </button>
+          <p role="status" className="text-xs">
+            {notice}
+          </p>
+          <Link
+            href="/login"
+            className="text-xs font-medium text-primary hover:underline"
+          >
             Use a different email address
           </Link>
         </div>

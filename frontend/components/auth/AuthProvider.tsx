@@ -49,13 +49,29 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const setSession = useCallback(
     (next: AuthSession | null) => {
       setSessionState(next);
-      if (!next) {
-        queryClient.clear();
-        useCartStore.getState().clearCart();
-      }
+      queryClient.clear();
+      useCartStore.getState().clearCart();
     },
     [queryClient],
   );
+
+  useEffect(() => {
+    if (!session) return;
+    const expire = () => {
+      setSession(null);
+      window.location.replace("/session-expired");
+    };
+    const duration = Date.parse(session.expiresAt) - Date.now();
+    const timer =
+      Number.isFinite(duration) && duration < 2147483647
+        ? window.setTimeout(expire, Math.max(duration, 0))
+        : undefined;
+    window.addEventListener("retailflow:unauthorized", expire);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("retailflow:unauthorized", expire);
+    };
+  }, [session, setSession]);
 
   const switchMockUser = useCallback(
     (email: string) => {
