@@ -1,9 +1,15 @@
 import { API_CONFIG, apiRequest } from "@/services/api-client";
 import { DEV_MOCK_OTP, findMockUserByEmail } from "@/mocks/users.mock";
-import type { AuthChallenge, AuthError, AuthSession } from "@/types/auth.types";
+import type {
+  AuthChallenge,
+  AuthError,
+  AuthSession,
+  AuthenticatedUser,
+} from "@/types/auth.types";
 
 const SESSION_KEY = "rf_dev_session";
 const CHALLENGE_KEY = "rf_dev_challenge";
+const OTP_VALIDITY_MS = 10 * 60 * 1000;
 
 export function isMockAuthEnabled(): boolean {
   return API_CONFIG.useMocks && process.env.NODE_ENV !== "production";
@@ -19,25 +25,33 @@ export async function requestOtp(email: string): Promise<AuthChallenge> {
     throw makeError("INVALID_EMAIL", "Please enter a valid work email address.");
   }
 
+  const expiresAt = new Date(Date.now() + OTP_VALIDITY_MS).toISOString();
+
   if (!isMockAuthEnabled()) {
-    return apiRequest<AuthChallenge>("/auth/code", {
+    await apiRequest<{ message?: string }>("/auth/code", {
       method: "POST",
       body: JSON.stringify({ email: trimmed }),
     });
+    const challenge: AuthChallenge = {
+      challengeId: `srv-${Date.now()}`,
+      email: trimmed,
+      expiresAt,
+    };
+    if (typeof window !== "undefined") {
+      window.sessionStorage.setItem(CHALLENGE_KEY, JSON.stringify(challenge));
+    }
+    return challenge;
   }
 
   const user = findMockUserByEmail(trimmed);
   if (!user) {
-    throw makeError(
-      "USER_NOT_FOUND",
-      "No account found for this email address."
-    );
+    throw makeError("USER_NOT_FOUND", "No account found for this email address.");
   }
 
   const challenge: AuthChallenge = {
     challengeId: `chg-${Date.now()}`,
     email: user.email,
-    expiresAt: new Date(Date.now() + 5 * 60 * 1000).toISOString(),
+    expiresAt,
   };
 
   if (typeof window !== "undefined") {
@@ -47,13 +61,6 @@ export async function requestOtp(email: string): Promise<AuthChallenge> {
 }
 
 export async function verifyOtp(code: string): Promise<AuthSession> {
-  if (!isMockAuthEnabled()) {
-    return apiRequest<AuthSession>("/auth/verify", {
-      method: "POST",
-      body: JSON.stringify({ code }),
-    });
-  }
-
   if (typeof window === "undefined") {
     throw makeError("UNAUTHORIZED", "Verification requires a browser context.");
   }
@@ -67,6 +74,19 @@ export async function verifyOtp(code: string): Promise<AuthSession> {
   if (new Date(challenge.expiresAt).getTime() < Date.now()) {
     window.sessionStorage.removeItem(CHALLENGE_KEY);
     throw makeError("OTP_EXPIRED", "This verification code has expired.");
+  }
+
+  if (!isMockAuthEnabled()) {
+    await apiRequest<void>("/auth/verify", {
+      method: "POST",
+      body: JSON.stringify({ email: challenge.email, code: code.trim() }),
+    });
+    const session = await fetchServerSession();
+    if (!session) {
+      throw makeError("UNAUTHORIZED", "Unable to establish session after verification.");
+    }
+    window.sessionStorage.removeItem(CHALLENGE_KEY);
+    return session;
   }
 
   if (code.trim() !== DEV_MOCK_OTP) {
@@ -89,6 +109,39 @@ export async function verifyOtp(code: string): Promise<AuthSession> {
   window.sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
   window.sessionStorage.removeItem(CHALLENGE_KEY);
   return session;
+}
+
+export async function fetchServerSession(): Promise<AuthSession | null> {
+  if (isMockAuthEnabled()) {
+    return getStoredMockSession();
+  }
+  try {
+    const data = await apiRequest<
+      Omit<AuthenticatedUser, "avatarInitials" | "sessionExpiresAt"> & {
+        issuedAt: string;
+        expiresAt: string;
+      }
+    >("/auth/session", { method: "GET" });
+
+    const initials = data.fullName
+      .split(" ")
+      .map((p) => p[0])
+      .join("")
+      .slice(0, 2)
+      .toUpperCase();
+
+    return {
+      user: {
+        ...data,
+        avatarInitials: initials || "RF",
+        sessionExpiresAt: data.expiresAt,
+      },
+      issuedAt: data.issuedAt,
+      expiresAt: data.expiresAt,
+    };
+  } catch {
+    return null;
+  }
 }
 
 export function getStoredMockSession(): AuthSession | null {
@@ -128,6 +181,6 @@ export async function logoutSession(): Promise<void> {
     window.sessionStorage.removeItem(CHALLENGE_KEY);
   }
   if (!isMockAuthEnabled()) {
-    await apiRequest("/auth/logout", { method: "POST" }).catch(() => undefined);
+    await apiRequest<void>("/auth/sign-out", { method: "POST" });
   }
 }

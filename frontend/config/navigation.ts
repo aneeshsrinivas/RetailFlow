@@ -39,6 +39,15 @@ export const WORKSPACE_NAV_GROUPS: NavGroupConfig[] = [
       { label: "System Settings", href: "/admin/settings", icon: "settings", allowedRoles: ["ADMIN"], requiredPermissions: ["SYSTEM_SETTINGS_MANAGE"] },
     ],
   },
+  {
+    title: "Sales Intelligence",
+    items: [
+      { label: "Demand Forecast", href: "/intelligence/forecasting", icon: "auto_awesome", allowedRoles: ["ADMIN"], requiredPermissions: ["FORECAST_VIEW"] },
+      { label: "Seasonal Demand", href: "/intelligence/seasonal-demand", icon: "calendar_month", allowedRoles: ["ADMIN"], requiredPermissions: ["SEASONAL_DEMAND_VIEW"] },
+      { label: "Pricing Recommendations", href: "/intelligence/pricing", icon: "price_change", allowedRoles: ["ADMIN"], requiredPermissions: ["PRICING_RECOMMENDATION_VIEW"] },
+      { label: "Restock Intelligence", href: "/intelligence/restocking", icon: "trending_up", allowedRoles: ["ADMIN"], requiredPermissions: ["RESTOCK_RECOMMENDATION_VIEW"] },
+    ],
+  },
   // MANAGER
   {
     title: "Overview",

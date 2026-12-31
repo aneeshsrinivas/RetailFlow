@@ -1,0 +1,50 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: retailflow-backend
+
+  config:
+    import: "optional:file:./backend/.env[.properties],optional:file:./.env[.properties]"
+
+  datasource:
+    url: ${POSTGRES_URL:jdbc:postgresql://localhost:5432/retailflow}
+    username: ${POSTGRES_USERNAME:retailflow}
+    password: ${POSTGRES_PASSWORD:retailflow_local}
+
+  liquibase:
+    enabled: true
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+  data:
+    redis:
+      repositories:
+        enabled: false
+      url: ${RETAILFLOW_REDIS_URL:redis://localhost:6379}
+      timeout: 3s
+
+  mail:
+    host: ${RETAILFLOW_SMTP_HOST:localhost}
+    port: ${RETAILFLOW_SMTP_PORT:1025}
+    properties:
+      mail.smtp.connectiontimeout: 3000
+      mail.smtp.timeout: 3000
+      mail.smtp.writetimeout: 3000
+      mail.smtp.starttls.enable: ${RETAILFLOW_SMTP_STARTTLS:false}
+      mail.smtp.auth: ${RETAILFLOW_SMTP_AUTH:false}
+    username: ${RETAILFLOW_SMTP_USERNAME:}
+    password: ${RETAILFLOW_SMTP_PASSWORD:}
+
+retailflow:
+  frontend-url: ${RETAILFLOW_FRONTEND_URL:http://localhost:3000}
+  auth:
+    admin-email: ${RETAILFLOW_ADMIN_EMAIL:}
+    otp-secret: ${RETAILFLOW_OTP_SECRET:}
+    mail-from: ${RETAILFLOW_MAIL_FROM:sign-in@retailflow.test}
+    secure-cookie: ${RETAILFLOW_SECURE_COOKIE:true}

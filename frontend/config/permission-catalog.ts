@@ -90,9 +90,16 @@ export const PERMISSION_CATALOG: PermissionCatalogItem[] = [
 
   // 10. AI & Demand Intelligence
   { id: "AI_CONFIG_MANAGE", label: "Configure AI feature availability", category: "AI & Demand Intelligence" },
-  { id: "FORECAST_VIEW", label: "View demand forecasts", category: "AI & Demand Intelligence", scopeLabels: { MANAGER: "Assigned store" } },
-  { id: "PRICING_RECOMMENDATION_APPROVE", label: "Approve pricing recommendations", category: "AI & Demand Intelligence", scopeLabels: { MANAGER: "Assigned store" } },
-  { id: "RESTOCK_RECOMMENDATION_APPROVE", label: "Approve restock recommendations", category: "AI & Demand Intelligence", scopeLabels: { MANAGER: "Assigned store" } },
+  { id: "AI_PERFORMANCE_VIEW", label: "Review AI model performance", category: "AI & Demand Intelligence" },
+  { id: "FORECAST_VIEW", label: "View demand forecasts", category: "AI & Demand Intelligence", scopeLabels: { ADMIN: "Organization", MANAGER: "Assigned stores" } },
+  { id: "FORECAST_VIEW_ORGANIZATION", label: "View organization-wide forecasts", category: "AI & Demand Intelligence", scopeLabels: { ADMIN: "Organization" } },
+  { id: "SEASONAL_DEMAND_VIEW", label: "View seasonal demand analysis", category: "AI & Demand Intelligence", scopeLabels: { ADMIN: "Organization", MANAGER: "Assigned stores" } },
+  { id: "PRICING_RECOMMENDATION_VIEW", label: "View pricing recommendations", category: "AI & Demand Intelligence", scopeLabels: { ADMIN: "Organization", MANAGER: "Assigned stores" } },
+  { id: "RESTOCK_RECOMMENDATION_VIEW", label: "View replenishment recommendations", category: "AI & Demand Intelligence", scopeLabels: { ADMIN: "Organization", MANAGER: "Assigned stores" } },
+  { id: "PRICING_RECOMMENDATION_APPROVE", label: "Approve pricing recommendations", category: "AI & Demand Intelligence", scopeLabels: { MANAGER: "Assigned stores" } },
+  { id: "RESTOCK_RECOMMENDATION_APPROVE", label: "Approve restock recommendations", category: "AI & Demand Intelligence", scopeLabels: { MANAGER: "Assigned stores" } },
+  { id: "PRICING_RECOMMENDATION_APPLY", label: "Apply approved pricing changes", category: "AI & Demand Intelligence", scopeLabels: { MANAGER: "Assigned stores" } },
+  { id: "RESTOCK_PURCHASE_ORDER_CREATE", label: "Create replenishment purchase orders", category: "AI & Demand Intelligence", scopeLabels: { MANAGER: "Assigned stores" } },
 
   // 11. System Administration
   { id: "AUDIT_LOG_VIEW", label: "Review audit and activity logs", category: "System Administration" },

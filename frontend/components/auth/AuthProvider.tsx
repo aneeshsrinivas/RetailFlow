@@ -9,7 +9,7 @@ import {
 } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  getStoredMockSession,
+  fetchServerSession,
   logoutSession,
   setMockSessionByEmail,
 } from "@/services/auth.service";
@@ -32,9 +32,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const existing = getStoredMockSession();
-    setSessionState(existing);
-    setIsLoading(false);
+    let active = true;
+    fetchServerSession()
+      .then((existing) => {
+        if (active) setSessionState(existing);
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const setSession = useCallback(

@@ -31,13 +31,14 @@ describe("RBAC default dashboards", () => {
   });
 });
 
-describe("Strict Phase 3 workspace separation", () => {
-  test("ADMIN accesses only /admin/*, /notifications, /profile", () => {
+describe("Strict Phase 3/4A workspace separation & shared AI", () => {
+  test("ADMIN accesses /admin/*, /intelligence/*, /notifications, /profile", () => {
     expect(canAccessRoute(admin, "/admin/roles")).toBe(true);
+    expect(canAccessRoute(admin, "/intelligence/forecasting")).toBe(true);
+    expect(canAccessRoute(admin, "/intelligence/seasonal-demand")).toBe(true);
     expect(canAccessRoute(admin, "/manager")).toBe(false);
     expect(canAccessRoute(admin, "/cashier/pos")).toBe(false);
     expect(canAccessRoute(admin, "/supplier")).toBe(false);
-    expect(canAccessRoute(admin, "/intelligence/forecasting")).toBe(false);
   });
   test("MANAGER accesses only /manager/*, /intelligence/*, /notifications, /profile", () => {
     expect(canAccessRoute(manager, "/manager")).toBe(true);
@@ -61,12 +62,15 @@ describe("Strict Phase 3 workspace separation", () => {
 });
 
 describe("Reconciled role permissions", () => {
-  test("ADMIN cannot approve manager AI recommendations or run POS", () => {
+  test("ADMIN has AI oversight without operational execution or POS", () => {
     expect(hasPermission(admin, "AI_CONFIG_MANAGE")).toBe(true);
+    expect(hasPermission(admin, "FORECAST_VIEW_ORGANIZATION")).toBe(true);
     expect(hasPermission(admin, "ORG_REPORT_VIEW")).toBe(true);
     expect(hasPermission(admin, "POS_ACCESS")).toBe(false);
     expect(hasPermission(admin, "PRICING_RECOMMENDATION_APPROVE")).toBe(false);
     expect(hasPermission(admin, "RESTOCK_RECOMMENDATION_APPROVE")).toBe(false);
+    expect(hasPermission(admin, "PRICING_RECOMMENDATION_APPLY")).toBe(false);
+    expect(hasPermission(admin, "RESTOCK_PURCHASE_ORDER_CREATE")).toBe(false);
   });
   test("MANAGER cannot run POS or invite users", () => {
     expect(hasPermission(manager, "INVENTORY_ADJUST")).toBe(true);

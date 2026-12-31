@@ -50,10 +50,10 @@ export const ROUTE_ACCESS_RULES: RouteAccessRule[] = [
     allowedRoles: ["MANAGER"],
   },
 
-  // AI Intelligence workspace (strictly MANAGER)
+  // AI Intelligence workspace (shared ADMIN + MANAGER with distinct permissions)
   {
     pattern: "/intelligence",
-    allowedRoles: ["MANAGER"],
+    allowedRoles: ["ADMIN", "MANAGER"],
     requiredPermissions: ["FORECAST_VIEW"],
   },
 
