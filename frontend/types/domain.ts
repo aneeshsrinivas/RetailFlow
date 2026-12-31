@@ -12,6 +12,7 @@ export interface User {
 }
 
 export interface Product {
+  discountPercent?: number;
   id: string;
   sku: string;
   barcode: string;
@@ -38,7 +39,8 @@ export interface PurchaseOrder {
   poNumber: string;
   supplierId: string;
   supplierName: string;
-  status: "DRAFT" | "SENT" | "ACKNOWLEDGED" | "DISPATCHED" | "RECEIVED" | "CANCELLED";
+  status:
+    "DRAFT" | "SENT" | "ACKNOWLEDGED" | "DISPATCHED" | "RECEIVED" | "CANCELLED";
   itemsCount: number;
   totalAmount: number;
   expectedDate: string;

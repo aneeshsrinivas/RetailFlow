@@ -20,20 +20,24 @@ async function fetchCsrfToken(): Promise<string | null> {
   });
   if (!res.ok) return null;
   const contentType = res.headers.get("content-type") ?? "";
-  if (!contentType.includes("application/json")) return null;
+  if (!contentType.includes("json")) return null;
   const data = (await res.json()) as { token?: string };
   return data?.token ?? null;
 }
 
 export async function apiRequest<T = void>(
   path: string,
-  options: RequestInit = {}
+  options: RequestInit = {},
 ): Promise<T> {
   const headers = new Headers(options.headers);
   const isFormData =
     typeof FormData !== "undefined" && options.body instanceof FormData;
 
-  if (!isFormData && options.body !== undefined && !headers.has("Content-Type")) {
+  if (
+    !isFormData &&
+    options.body !== undefined &&
+    !headers.has("Content-Type")
+  ) {
     headers.set("Content-Type", "application/json");
   }
 
@@ -46,7 +50,8 @@ export async function apiRequest<T = void>(
       throw {
         status: 403,
         code: "CSRF_UNAVAILABLE",
-        message: "Security token could not be obtained. Please refresh and try again.",
+        message:
+          "Security token could not be obtained. Please refresh and try again.",
       } satisfies ApiError;
     }
   }
@@ -62,10 +67,14 @@ export async function apiRequest<T = void>(
     let code: string | undefined;
     let details: unknown;
     const contentType = res.headers.get("content-type") ?? "";
-    if (contentType.includes("application/json")) {
+    if (contentType.includes("json")) {
       try {
-        const body = (await res.json()) as { message?: string; code?: string };
-        if (body.message) message = body.message;
+        const body = (await res.json()) as {
+          message?: string;
+          detail?: string;
+          code?: string;
+        };
+        message = body.message ?? body.detail ?? message;
         if (body.code) code = body.code;
         details = body;
       } catch {
@@ -86,7 +95,7 @@ export async function apiRequest<T = void>(
   }
 
   const contentType = res.headers.get("content-type") ?? "";
-  if (contentType.includes("application/json")) {
+  if (contentType.includes("json")) {
     return (await res.json()) as T;
   }
 

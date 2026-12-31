@@ -1,4 +1,5 @@
 "use client";
+import { useCartStore } from "@/stores/useCartStore";
 
 import {
   createContext,
@@ -50,24 +51,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setSessionState(next);
       if (!next) {
         queryClient.clear();
+        useCartStore.getState().clearCart();
       }
     },
-    [queryClient]
+    [queryClient],
   );
 
   const switchMockUser = useCallback(
     (email: string) => {
       queryClient.clear();
+      useCartStore.getState().clearCart();
       const next = setMockSessionByEmail(email);
       setSessionState(next);
       return next;
     },
-    [queryClient]
+    [queryClient],
   );
 
   const logout = useCallback(async () => {
     await logoutSession();
     queryClient.clear();
+    useCartStore.getState().clearCart();
     setSessionState(null);
   }, [queryClient]);
 

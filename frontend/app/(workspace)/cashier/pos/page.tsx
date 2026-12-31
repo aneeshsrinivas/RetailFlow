@@ -1,6 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { API_CONFIG } from "@/services/api-client";
+import { ProductRow, useRead, useScope } from "@/features/live/shared";
+import { Product } from "@/types/domain";
 import Image from "next/image";
 import Link from "next/link";
 import { MOCK_PRODUCTS } from "@/mocks/data";
@@ -12,14 +15,28 @@ import { formatCurrency } from "@/lib/utils";
 
 export default function PointOfSalePage() {
   const [search, setSearch] = useState("");
-  const { items, addItem, updateQuantity, removeItem, clearCart, getTotals } = useCartStore();
+  const { items, addItem, updateQuantity, removeItem, clearCart, getTotals } =
+    useCartStore();
   const totals = getTotals();
 
-  const filtered = MOCK_PRODUCTS.filter(
+  const { cashier } = useScope();
+  const result = useRead<ProductRow[]>(cashier + "/products", []);
+  const catalog: Product[] = API_CONFIG.useMocks
+    ? MOCK_PRODUCTS
+    : result.data.map((p) => ({
+        ...p,
+        cost: 0,
+        supplierId: "",
+        taxRate: p.rate,
+        discountPercent: p.discount_percent,
+        reorderPoint: 0,
+        status: p.low_stock ? "LOW_STOCK" : "IN_STOCK",
+      }));
+  const filtered = catalog.filter(
     (p) =>
       p.name.toLowerCase().includes(search.toLowerCase()) ||
       p.sku.toLowerCase().includes(search.toLowerCase()) ||
-      p.barcode.includes(search)
+      p.barcode.includes(search),
   );
 
   return (
@@ -28,22 +45,45 @@ export default function PointOfSalePage() {
       <div className="lg:col-span-8 space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-ink">Point of Sale</h1>
-            <p className="text-sm text-ink-secondary">Scan barcode or tap a product to add to cart</p>
+            <h1 className="text-2xl font-semibold tracking-tight text-ink">
+              Point of Sale
+            </h1>
+            <p className="text-sm text-ink-secondary">
+              Scan barcode or tap a product to add to cart
+            </p>
           </div>
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                const found = filtered.find((p) => p.barcode === search);
+                if (found && found.stock) {
+                  addItem(found);
+                  setSearch("");
+                }
+              }
+            }}
             placeholder="Search SKU, barcode, or name..."
             className="h-10 w-full sm:w-72 rounded-md border border-outline bg-surface px-3 text-sm focus:border-outline-focus focus:outline-none"
           />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+          {result.feedback}
+          {!result.feedback && !filtered.length && <p>No matching products.</p>}
           {filtered.map((product) => (
-            <Card key={product.id} className="p-4 flex flex-col justify-between gap-3">
+            <Card
+              key={product.id}
+              className="p-4 flex flex-col justify-between gap-3"
+            >
               <div className="space-y-3">
                 <div className="relative h-32 w-full rounded-md bg-surface-variant flex items-center justify-center overflow-hidden">
+                  {!product.imageUrl && (
+                    <span className="material-symbols-outlined text-ink-muted text-4xl">
+                      inventory_2
+                    </span>
+                  )}
                   {product.imageUrl && (
                     <Image
                       src={product.imageUrl}
@@ -55,12 +95,20 @@ export default function PointOfSalePage() {
                 </div>
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] text-ink-muted">{product.sku}</span>
-                    <Badge variant={product.status === "IN_STOCK" ? "success" : "warning"}>
+                    <span className="font-mono text-[11px] text-ink-muted">
+                      {product.sku}
+                    </span>
+                    <Badge
+                      variant={
+                        product.status === "IN_STOCK" ? "success" : "warning"
+                      }
+                    >
                       {product.stock} left
                     </Badge>
                   </div>
-                  <h3 className="mt-1 text-sm font-semibold text-ink">{product.name}</h3>
+                  <h3 className="mt-1 text-sm font-semibold text-ink">
+                    {product.name}
+                  </h3>
                 </div>
               </div>
 
@@ -68,7 +116,15 @@ export default function PointOfSalePage() {
                 <span className="tabular-nums text-base font-semibold text-ink">
                   {formatCurrency(product.price)}
                 </span>
-                <Button size="sm" onClick={() => addItem(product)}>
+                <Button
+                  size="sm"
+                  disabled={
+                    product.stock <=
+                    (items.find((i) => i.product.id === product.id)?.quantity ??
+                      0)
+                  }
+                  onClick={() => addItem(product)}
+                >
                   Add
                 </Button>
               </div>
@@ -107,7 +163,9 @@ export default function PointOfSalePage() {
                 className="flex items-center justify-between gap-3 rounded-md border border-outline-subtle p-3"
               >
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-ink">{item.product.name}</p>
+                  <p className="truncate text-sm font-medium text-ink">
+                    {item.product.name}
+                  </p>
                   <p className="tabular-nums text-xs text-ink-muted">
                     {formatCurrency(item.product.price)} each
                   </p>
@@ -115,7 +173,9 @@ export default function PointOfSalePage() {
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
-                    onClick={() => updateQuantity(item.product.id, item.quantity - 1)}
+                    onClick={() =>
+                      updateQuantity(item.product.id, item.quantity - 1)
+                    }
                     className="h-7 w-7 rounded border border-outline text-sm hover:bg-surface-hover"
                   >
                     −
@@ -125,7 +185,9 @@ export default function PointOfSalePage() {
                   </span>
                   <button
                     type="button"
-                    onClick={() => updateQuantity(item.product.id, item.quantity + 1)}
+                    onClick={() =>
+                      updateQuantity(item.product.id, item.quantity + 1)
+                    }
                     className="h-7 w-7 rounded border border-outline text-sm hover:bg-surface-hover"
                   >
                     +
@@ -136,7 +198,9 @@ export default function PointOfSalePage() {
                     className="ml-1 text-ink-muted hover:text-error"
                     aria-label="Remove item"
                   >
-                    <span className="material-symbols-outlined text-[16px]">close</span>
+                    <span className="material-symbols-outlined text-[16px]">
+                      close
+                    </span>
                   </button>
                 </div>
               </div>
@@ -147,8 +211,10 @@ export default function PointOfSalePage() {
         <div className="border-t border-outline-subtle p-5 space-y-3 bg-surface-variant rounded-b-md">
           <div className="space-y-1.5 text-sm">
             <div className="flex justify-between text-ink-secondary">
-              <span>Subtotal</span>
-              <span className="tabular-nums">{formatCurrency(totals.subtotal)}</span>
+              <span>After discounts</span>
+              <span className="tabular-nums">
+                {formatCurrency(totals.subtotal)}
+              </span>
             </div>
             <div className="flex justify-between text-ink-secondary">
               <span>Tax</span>
@@ -156,7 +222,9 @@ export default function PointOfSalePage() {
             </div>
             <div className="flex justify-between border-t border-outline pt-2 text-base font-semibold text-ink">
               <span>Total</span>
-              <span className="tabular-nums">{formatCurrency(totals.total)}</span>
+              <span className="tabular-nums">
+                {formatCurrency(totals.total)}
+              </span>
             </div>
           </div>
 
