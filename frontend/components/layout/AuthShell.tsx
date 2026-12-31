@@ -32,9 +32,7 @@ export function AuthShell({
 
         <div className="flex items-center justify-between text-xs text-ink-muted">
           <span>© 2026 RetailFlow Enterprise</span>
-          <Link href="/dev/screens" className="hover:text-primary transition-colors">
-            Screen Directory (Dev)
-          </Link>
+          <span>Secure Email OTP Access</span>
         </div>
       </div>
 
