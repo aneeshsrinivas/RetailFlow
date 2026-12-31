@@ -135,7 +135,7 @@ public class AdminController {
 
   @GetMapping("/admin/stores")
   public List<Map<String, Object>> stores(Principal p) {
-    return db.list("select * from stores where organization_id=? order by code", db.actor(p).org());
+    return db.list("select s.*, (select count(*) from registers r where r.store_id=s.id and r.active) as terminals from stores s where organization_id=? order by code", db.actor(p).org());
   }
 
   @PostMapping("/admin/stores")

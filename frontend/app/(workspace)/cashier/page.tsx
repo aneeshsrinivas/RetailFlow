@@ -1,41 +1,93 @@
+"use client";
+import {
+  useScope,
+  useRead,
+  Report,
+  today,
+  month,
+  ProductRow,
+  Order,
+  Sales,
+} from "@/features/live/shared";
 import Link from "next/link";
 import { MetricCard, Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { MOCK_TRANSACTIONS } from "@/mocks/data";
+
 import { formatCurrency } from "@/lib/utils";
 
 export default function CashierDashboardPage() {
+  const { cashier, user } = useScope();
+  const q = useRead<Sales>(cashier + "/sales?day=" + today(), {
+    transactions: [],
+    summary: [],
+  });
+  const transactions = q.data.transactions.map((t) => ({
+    ...t,
+    invoiceNumber: t.id,
+    cashierName: user?.fullName,
+    itemsCount: t.items_count ?? "—",
+    paymentMethod: t.payment,
+    status: "Paid",
+    totalAmount: t.total,
+  }));
+  const revenue = q.data.summary.reduce((n, r) => n + r.total, 0);
   return (
     <div className="space-y-6">
+      {q.feedback}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-ink">
             Cashier Dashboard
           </h1>
           <p className="text-sm text-ink-secondary">
-            Shift active · Terminal #02 · Store #01 Downtown
+            {user?.fullName} · {today()}
           </p>
         </div>
         <Link href="/cashier/pos">
           <Button size="lg">
-            <span className="material-symbols-outlined text-[18px]">point_of_sale</span>
+            <span className="material-symbols-outlined text-[18px]">
+              point_of_sale
+            </span>
             Start New Sale
           </Button>
         </Link>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <MetricCard label="Today's Sales" value="$4,286.50" trend="+12.4%" icon="payments" />
-        <MetricCard label="Transactions" value="84" trend="+8.2%" icon="receipt_long" />
-        <MetricCard label="Average Basket" value="$51.03" trend="+3.1%" icon="shopping_basket" />
-        <MetricCard label="Cash in Drawer" value="$1,140.00" icon="account_balance_wallet" />
+        <MetricCard
+          label="Today's Sales"
+          value={formatCurrency(revenue)}
+          icon="payments"
+        />
+        <MetricCard
+          label="Transactions"
+          value={String(transactions.length)}
+          icon="receipt_long"
+        />
+        <MetricCard
+          label="Average Basket"
+          value={formatCurrency(revenue / (transactions.length || 1))}
+          icon="shopping_basket"
+        />
+        <MetricCard
+          label="Cash sales"
+          value={formatCurrency(
+            q.data.summary.find((r) => r.payment === "CASH")?.total ?? 0,
+          )}
+          icon="account_balance_wallet"
+        />
       </div>
 
       <Card className="overflow-hidden">
         <div className="flex items-center justify-between border-b border-outline-subtle px-5 py-4">
-          <h2 className="text-base font-semibold text-ink">Recent Transactions</h2>
-          <Link href="/cashier/transactions" className="text-xs font-medium text-primary hover:underline">
+          <h2 className="text-base font-semibold text-ink">
+            Recent Transactions
+          </h2>
+          <Link
+            href="/cashier/transactions"
+            className="text-xs font-medium text-primary hover:underline"
+          >
             View all →
           </Link>
         </div>
@@ -52,7 +104,7 @@ export default function CashierDashboardPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-outline-subtle">
-              {MOCK_TRANSACTIONS.map((tx) => (
+              {transactions.map((tx) => (
                 <tr key={tx.id} className="hover:bg-surface-hover/50">
                   <td className="px-5 py-3">
                     <Link
@@ -62,9 +114,15 @@ export default function CashierDashboardPage() {
                       {tx.invoiceNumber}
                     </Link>
                   </td>
-                  <td className="px-5 py-3 text-ink-secondary">{tx.cashierName}</td>
-                  <td className="px-5 py-3 tabular-nums text-ink-secondary">{tx.itemsCount}</td>
-                  <td className="px-5 py-3 text-xs font-medium text-ink-secondary">{tx.paymentMethod}</td>
+                  <td className="px-5 py-3 text-ink-secondary">
+                    {tx.cashierName}
+                  </td>
+                  <td className="px-5 py-3 tabular-nums text-ink-secondary">
+                    {tx.itemsCount}
+                  </td>
+                  <td className="px-5 py-3 text-xs font-medium text-ink-secondary">
+                    {tx.paymentMethod}
+                  </td>
                   <td className="px-5 py-3">
                     <Badge variant="success">{tx.status}</Badge>
                   </td>

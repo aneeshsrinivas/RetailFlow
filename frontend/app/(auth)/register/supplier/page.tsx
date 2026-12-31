@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { apiRequest } from "@/services/api-client";
 import Link from "next/link";
 import { AuthShell } from "@/components/layout/AuthShell";
 import { Button } from "@/components/ui/Button";
 
 export default function SupplierRegistrationPage() {
-  const router = useRouter();
+  const [message, setMessage] = useState("");
+  const [categories, setCategories] = useState("");
   const [companyName, setCompanyName] = useState("");
   const [taxId, setTaxId] = useState("");
   const [contactName, setContactName] = useState("");
@@ -20,13 +21,32 @@ export default function SupplierRegistrationPage() {
   const [confirmed, setConfirmed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!confirmed) return;
     setSubmitting(true);
-    setTimeout(() => {
-      router.push("/pending-approval");
-    }, 300);
+    try {
+      await apiRequest("/onboarding/apply", {
+        method: "POST",
+        body: JSON.stringify({
+          organization: "retailflow",
+          business: companyName,
+          fullName: contactName,
+          email,
+          taxId,
+          phone,
+          address: [street, city, state, postalCode].join(", "),
+          categories,
+        }),
+      });
+      setMessage(
+        "Check your inbox for the confirmation link before administrator review.",
+      );
+    } catch {
+      setMessage("Unable to submit. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -128,16 +148,33 @@ export default function SupplierRegistrationPage() {
             required
           />
           <span>
-            I confirm that the business details provided are accurate and understand that access is granted after administrator approval.
+            I confirm that the business details provided are accurate and
+            understand that access is granted after administrator approval.
           </span>
         </label>
 
-        <Button type="submit" size="lg" className="w-full" disabled={submitting || !confirmed}>
+        <input
+          required
+          className="w-full rounded-md border border-outline h-10 px-3 text-sm"
+          placeholder="Product categories"
+          value={categories}
+          onChange={(e) => setCategories(e.target.value)}
+        />
+        <p role="status">{message}</p>
+        <Button
+          type="submit"
+          size="lg"
+          className="w-full"
+          disabled={submitting || !confirmed}
+        >
           {submitting ? "Submitting application..." : "Submit Application"}
         </Button>
 
         <div className="text-center">
-          <Link href="/login" className="text-xs font-medium text-primary hover:underline">
+          <Link
+            href="/login"
+            className="text-xs font-medium text-primary hover:underline"
+          >
             Already approved? Sign in
           </Link>
         </div>

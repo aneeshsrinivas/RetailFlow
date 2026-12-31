@@ -1,20 +1,32 @@
 "use client";
+import {
+  useRead,
+  useWrite,
+  Entry,
+  Grid,
+  month,
+  today,
+} from "@/features/live/shared";
+import { useUsers, useBranches, useLogs } from "@/features/live/admin";
 
 import { useState } from "react";
 import Link from "next/link";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { MOCK_AUTH_USERS } from "@/mocks/users.mock";
+
 import { ROLE_LABELS } from "@/config/roles";
 import type { AccountStatus, UserRole } from "@/types/permission.types";
 
 export default function UserManagementPage() {
+  const users = useUsers();
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState<UserRole | "ALL">("ALL");
-  const [statusFilter, setStatusFilter] = useState<AccountStatus | "ALL">("ALL");
+  const [statusFilter, setStatusFilter] = useState<AccountStatus | "ALL">(
+    "ALL",
+  );
 
-  const filtered = MOCK_AUTH_USERS.filter((u) => {
+  const filtered = users.data.filter((u) => {
     const matchesSearch =
       u.fullName.toLowerCase().includes(search.toLowerCase()) ||
       u.email.toLowerCase().includes(search.toLowerCase());
@@ -25,16 +37,21 @@ export default function UserManagementPage() {
 
   return (
     <div className="space-y-6">
+      {users.feedback}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-ink">User Management</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-ink">
+            User Management
+          </h1>
           <p className="text-sm text-ink-secondary">
             Manage organization accounts, role assignments, and branch access.
           </p>
         </div>
         <Link href="/admin/users/invite">
           <Button>
-            <span className="material-symbols-outlined text-[18px]">person_add</span>
+            <span className="material-symbols-outlined text-[18px]">
+              person_add
+            </span>
             Invite User
           </Button>
         </Link>
@@ -60,7 +77,9 @@ export default function UserManagementPage() {
         </select>
         <select
           value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value as AccountStatus | "ALL")}
+          onChange={(e) =>
+            setStatusFilter(e.target.value as AccountStatus | "ALL")
+          }
           className="h-9 rounded-md border border-outline bg-surface px-3 text-sm focus:border-outline-focus focus:outline-none"
         >
           <option value="ALL">All Statuses</option>
@@ -98,9 +117,14 @@ export default function UserManagementPage() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-5 py-3 text-ink-secondary">{ROLE_LABELS[u.role]}</td>
+                  <td className="px-5 py-3 text-ink-secondary">
+                    {ROLE_LABELS[u.role]}
+                  </td>
                   <td className="px-5 py-3 font-mono text-xs text-ink-muted">
-                    {u.supplierId ?? (u.assignedStoreIds.length > 0 ? u.assignedStoreIds.join(", ") : "Organization")}
+                    {u.supplierId ??
+                      (u.assignedStoreIds.length > 0
+                        ? u.assignedStoreIds.join(", ")
+                        : "Organization")}
                   </td>
                   <td className="px-5 py-3">
                     <Badge
@@ -108,10 +132,10 @@ export default function UserManagementPage() {
                         u.status === "ACTIVE"
                           ? "success"
                           : u.status === "PENDING_APPROVAL"
-                          ? "warning"
-                          : u.status === "SUSPENDED"
-                          ? "error"
-                          : "neutral"
+                            ? "warning"
+                            : u.status === "SUSPENDED"
+                              ? "error"
+                              : "neutral"
                       }
                     >
                       {u.status.replace("_", " ")}

@@ -1,4 +1,13 @@
 "use client";
+import {
+  useRead,
+  useWrite,
+  Entry,
+  Grid,
+  month,
+  today,
+} from "@/features/live/shared";
+import { useUsers, useBranches, useLogs } from "@/features/live/admin";
 
 import { useState } from "react";
 import { useParams } from "next/navigation";
@@ -6,16 +15,19 @@ import Link from "next/link";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { MOCK_AUTH_USERS } from "@/mocks/users.mock";
+
 import { ROLE_LABELS } from "@/config/roles";
 import { ROLE_PERMISSIONS } from "@/config/permissions";
 import { PERMISSION_CATALOG } from "@/config/permission-catalog";
 import type { AccountStatus } from "@/types/permission.types";
 
 export default function UserDetailsPage() {
+  const users = useUsers(),
+    w = useWrite(),
+    branches = useBranches();
   const params = useParams<{ userId: string }>();
-  const user = MOCK_AUTH_USERS.find((u) => u.id === params.userId);
-  const [statusOverride, setStatusOverride] = useState<AccountStatus | null>(null);
+  const user = users.data.find((u) => u.id === params.userId);
+  if (users.feedback) return users.feedback;
 
   if (!user) {
     return (
@@ -31,10 +43,10 @@ export default function UserDetailsPage() {
     );
   }
 
-  const effectiveStatus = statusOverride ?? user.status;
+  const effectiveStatus = user.status;
   const effectivePermissions = ROLE_PERMISSIONS[user.role];
   const readablePermissions = PERMISSION_CATALOG.filter((item) =>
-    effectivePermissions.includes(item.id)
+    effectivePermissions.includes(item.id),
   );
 
   return (
@@ -54,8 +66,8 @@ export default function UserDetailsPage() {
                   effectiveStatus === "ACTIVE"
                     ? "success"
                     : effectiveStatus === "PENDING_APPROVAL"
-                    ? "warning"
-                    : "error"
+                      ? "warning"
+                      : "error"
                 }
               >
                 {effectiveStatus.replace("_", " ")}
@@ -81,7 +93,10 @@ export default function UserDetailsPage() {
             <div className="flex justify-between">
               <dt className="text-ink-muted">Scope</dt>
               <dd className="font-mono text-xs text-ink-secondary">
-                {user.supplierId ?? (user.assignedStoreIds.length > 0 ? user.assignedStoreIds.join(", ") : "Organization")}
+                {user.supplierId ??
+                  (user.assignedStoreIds.length > 0
+                    ? user.assignedStoreIds.join(", ")
+                    : "Organization")}
               </dd>
             </div>
             <div className="flex justify-between">
@@ -91,24 +106,94 @@ export default function UserDetailsPage() {
           </dl>
 
           <div className="pt-4 border-t border-outline-subtle space-y-2">
-            {effectiveStatus === "ACTIVE" ? (
-              <Button
-                variant="danger"
-                size="sm"
-                className="w-full"
-                onClick={() => setStatusOverride("SUSPENDED")}
-              >
-                Suspend Account
-              </Button>
-            ) : (
-              <Button
-                size="sm"
-                className="w-full"
-                onClick={() => setStatusOverride("ACTIVE")}
-              >
-                Restore Account
-              </Button>
+            {w.feedback}
+            {effectiveStatus === "INVITED" && (
+              <>
+                <Button
+                  disabled={w.busy}
+                  onClick={() =>
+                    w.send("/admin/invitations/" + user.id + "/resend")
+                  }
+                >
+                  Resend
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() =>
+                    w.send("/admin/invitations/" + user.id, undefined, "DELETE")
+                  }
+                >
+                  Revoke
+                </Button>
+              </>
             )}
+            {user.role !== "ADMIN" &&
+              ["ACTIVE", "SUSPENDED"].includes(effectiveStatus) &&
+              (effectiveStatus === "ACTIVE" ? (
+                <Button
+                  variant="danger"
+                  size="sm"
+                  className="w-full"
+                  onClick={() => {
+                    const reason = prompt("Reason for suspension");
+                    if (reason)
+                      w.send(
+                        "/admin/users/" + user.id + "/status",
+                        { status: "SUSPENDED", reason },
+                        "PATCH",
+                      );
+                  }}
+                >
+                  Suspend Account
+                </Button>
+              ) : (
+                <Button
+                  size="sm"
+                  className="w-full"
+                  onClick={() =>
+                    w.send(
+                      "/admin/users/" + user.id + "/status",
+                      { status: "ACTIVE" },
+                      "PATCH",
+                    )
+                  }
+                >
+                  Restore Account
+                </Button>
+              ))}
+            {["CASHIER", "MANAGER"].includes(user.role) &&
+              user.status === "ACTIVE" && (
+                <Entry
+                  fields={[
+                    [
+                      "role",
+                      "Role",
+                      [
+                        ["CASHIER", "Cashier"],
+                        ["MANAGER", "Manager"],
+                      ],
+                      user.role,
+                    ],
+                    [
+                      "storeId",
+                      "Store",
+                      branches.data
+                        .filter((b) => b.active)
+                        .map((b) => [b.id, b.name]),
+                      user.assignedStoreIds[0],
+                    ],
+                  ]}
+                  busy={w.busy}
+                  label="Assign"
+                  submit={(v) =>
+                    w.send(
+                      "/admin/users/" + user.id + "/assignment",
+                      v,
+                      "PATCH",
+                    )
+                  }
+                />
+              )}
           </div>
         </Card>
 

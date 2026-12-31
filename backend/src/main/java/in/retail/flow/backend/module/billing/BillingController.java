@@ -33,7 +33,7 @@ class BillingController {
     return Map.of(
         "transactions",
         db.list(
-            "select * from sales where store_id=? and cashier=? and sold_at::date=? order by"
+            "select s.*, (select sum(i.quantity) from sale_items i where i.sale_id=s.id) as items_count from sales s where store_id=? and cashier=? and sold_at::date=? order by"
                 + " sold_at desc",
             store,
             a.id(),
