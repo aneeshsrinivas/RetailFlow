@@ -30,8 +30,8 @@ services:
   mailpit:
     image: axllent/mailpit:v1
     ports:
-      - "127.0.0.1:1025:1025"
-      - "127.0.0.1:8025:8025"
+      - "127.0.0.1:${RETAILFLOW_SMTP_PORT:-1026}:1025"
+      - "127.0.0.1:${RETAILFLOW_INBOX_PORT:-8026}:8025"
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8025/livez"]
       interval: 5s

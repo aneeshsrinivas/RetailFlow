@@ -64,6 +64,7 @@ public class AuthStore {
 
                   commands.multi();
                   commands.hSet(sessionKey, "accountId", identity);
+                  commands.hSet(sessionKey, "issuedAt", java.time.Instant.now().toString());
                   commands.hSet(sessionKey, "version", Long.toString(version));
                   commands.expire(sessionKey, AuthService.SESSION_LIFETIME.toSeconds());
                   if (validToken(previousToken) && !token.equals(previousToken)) {

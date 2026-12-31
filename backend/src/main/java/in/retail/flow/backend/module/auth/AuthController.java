@@ -29,6 +29,7 @@ import org.springframework.web.bind.annotation.RestController;
 class AuthController {
   private final AuthService auth;
   private final SessionCookies cookies;
+  private final RequestLimits limits;
 
   @PostMapping(path = "/code", consumes = MediaType.APPLICATION_JSON_VALUE)
   @ApiResponse(
@@ -37,6 +38,7 @@ class AuthController {
       useReturnTypeSchema = true)
   @ResponseStatus(HttpStatus.ACCEPTED)
   CodeResponse requestCode(@Valid @RequestBody CodeRequest input) {
+    limits.check("request", input.email(), 5);
     auth.requestCode(input.email());
     return new CodeResponse("If eligible, you will receive a sign-in code.");
   }
@@ -46,6 +48,7 @@ class AuthController {
   ResponseEntity<Void> verify(
       @Valid @RequestBody VerifyRequest input,
       @CookieValue(name = SessionCookies.SESSION, required = false) @Nullable String token) {
+    limits.check("verification", input.email(), 10);
     return cookies.issue(auth.verify(input.email(), input.code(), token));
   }
 
@@ -63,7 +66,8 @@ class AuthController {
       description = "Returns the account and current access.",
       useReturnTypeSchema = true)
   @SecurityRequirement(name = SessionCookies.SESSION)
-  SessionResponse session(Principal principal) {
-    return auth.session(principal.getName());
+  SessionResponse session(
+      Principal principal, @CookieValue(name = SessionCookies.SESSION) String token) {
+    return auth.session(principal.getName(), token);
   }
 }

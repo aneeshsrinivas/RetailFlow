@@ -20,8 +20,6 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
 import org.springframework.security.web.context.RequestAttributeSecurityContextRepository;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
-import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
-import org.springframework.security.web.util.matcher.OrRequestMatcher;
 import tools.jackson.databind.ObjectMapper;
 
 @Configuration(proxyBeanMethods = false)
@@ -39,19 +37,10 @@ public class SecurityConfig {
       HttpSecurity http, AuthService auth, ObjectMapper mapper, SessionCookies cookies)
       throws Exception {
     var contexts = new RequestAttributeSecurityContextRepository();
-    var paths = PathPatternRequestMatcher.withDefaults();
     var csrf = new CookieCsrfTokenRepository();
     csrf.setCookieCustomizer(cookie -> cookie.secure(cookies.secure()).sameSite("Lax").path("/"));
 
-    return http.securityMatcher(
-            new OrRequestMatcher(
-                paths.matcher("/api/auth/**"),
-                paths.matcher("/api/admin/**"),
-                paths.matcher("/api/manager/**"),
-                paths.matcher("/api/cashier/**"),
-                paths.matcher("/api/supplier/**"),
-                paths.matcher("/api/intelligence/**"),
-                paths.matcher(CsrfController.PATH)))
+    return http.securityMatcher("/api/**")
         .sessionManagement(
             session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .requestCache(AbstractHttpConfigurer::disable)
@@ -82,6 +71,11 @@ public class SecurityConfig {
                     .requestMatchers(
                         HttpMethod.POST, "/api/auth/code", "/api/auth/verify", "/api/auth/sign-out")
                     .permitAll()
+                    .requestMatchers(
+                        HttpMethod.POST, "/api/onboarding/apply", "/api/onboarding/accept")
+                    .permitAll()
+                    .requestMatchers("/api/notifications/**")
+                    .authenticated()
                     .requestMatchers(HttpMethod.GET, "/api/auth/session")
                     .authenticated()
                     .requestMatchers("/api/admin/**")

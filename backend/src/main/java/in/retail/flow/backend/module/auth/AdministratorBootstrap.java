@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class AdministratorBootstrap implements ApplicationRunner {
   private final AccountRepository accounts;
+  private final org.springframework.jdbc.core.JdbcTemplate jdbc;
 
   @Value("${retailflow.auth.admin-email:}")
   private String adminEmail;
@@ -28,12 +29,19 @@ public class AdministratorBootstrap implements ApplicationRunner {
       return;
     }
     String normalized = AuthService.normalize(adminEmail);
-    if (accounts.findByEmailAddress(normalized).isPresent()) {
+    if (accounts.findByEmailAddress(normalized).isPresent()
+        || Boolean.TRUE.equals(
+            jdbc.queryForObject(
+                "select exists(select 1 from accounts a join organizations o on"
+                    + " a.organization_id=o.id where o.slug='retailflow' and a.role='ADMIN')",
+                Boolean.class))) {
       return;
     }
 
     Instant now = Instant.now();
     Account admin = new Account();
+    admin.setOrganizationId(
+        jdbc.queryForObject("select id from organizations where slug='retailflow'", UUID.class));
     admin.setId(UUID.randomUUID());
     admin.setEmailAddress(normalized);
     admin.setFullName("Platform Administrator");

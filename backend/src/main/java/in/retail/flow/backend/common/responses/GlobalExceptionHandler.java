@@ -11,6 +11,14 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+  @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
+  ResponseEntity<ProblemResponse> conflict(Exception ex, HttpServletRequest request) {
+    return handleProblem(
+        new ApiProblemException(
+            HttpStatus.CONFLICT, ProblemCode.CONFLICT, "Duplicate entry or invalid relationship."),
+        request);
+  }
+
   @ExceptionHandler(ApiProblemException.class)
   ResponseEntity<ProblemResponse> handleProblem(
       ApiProblemException ex, HttpServletRequest request) {

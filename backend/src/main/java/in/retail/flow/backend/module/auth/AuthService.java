@@ -98,14 +98,20 @@ public class AuthService {
             });
   }
 
-  public SessionResponse session(String email) {
+  public SessionResponse session(String email, String sessionToken) {
     Account account =
         accounts
             .findByEmailAddressAndEmailVerifiedAtIsNotNull(email)
             .filter(Account::isActive)
             .orElseThrow(AuthService::invalidCode);
 
-    Instant now = Instant.now();
+    Instant now =
+        store
+            .findSession(sessionToken)
+            .map(x -> x.get("issuedAt"))
+            .map(Instant::parse)
+            .orElseThrow(AuthService::invalidCode);
+    List<String> stores = accounts.stores(account.getId());
     return new SessionResponse(
         account.getId(),
         account.getFullName(),
@@ -113,8 +119,8 @@ public class AuthService {
         account.getRole(),
         account.getStatus(),
         account.getOrganizationId(),
-        List.of(),
-        null,
+        stores,
+        stores.isEmpty() ? null : stores.getFirst(),
         account.getSupplierId(),
         RolePermissions.forRole(account.getRole()),
         now,
