@@ -1,0 +1,58 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-inter: "Inter", system-ui, -apple-system, sans-serif;
+  --font-jetbrains-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --rf-primary: #5046e5;
+  --rf-primary-hover: #4338ca;
+  --rf-primary-active: #3730a3;
+  --rf-primary-container: #eef2ff;
+  --rf-secondary: #7c3aed;
+  --rf-secondary-container: #f5f3ff;
+
+  --rf-bg: #f7f8fc;
+  --rf-surface: #ffffff;
+  --rf-surface-variant: #f8f9fc;
+  --rf-surface-hover: #f1f3f9;
+
+  --rf-text-primary: #111827;
+  --rf-text-secondary: #475569;
+  --rf-text-muted: #64748b;
+
+  --rf-outline: #e2e5ec;
+  --rf-outline-subtle: #e8eaf0;
+  --rf-outline-focus: #6366f1;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--rf-bg);
+    color: var(--rf-text-primary);
+    font-family: var(--font-inter);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.material-symbols-outlined {
+  font-family: "Material Symbols Outlined";
+  font-weight: normal;
+  font-style: normal;
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-smoothing: antialiased;
+}

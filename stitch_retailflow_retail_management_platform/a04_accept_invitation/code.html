@@ -1,0 +1,226 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Accept Invitation — RetailFlow</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#5046E5',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#4338CA',
+        'primary-active': '#3730A3',
+        'primary-container': '#EEF2FF',
+        'on-primary-container': '#3730A3',
+        'secondary': '#7C3AED',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#F5F3FF',
+        'on-secondary-container': '#5B21B6',
+        'background': '#F7F8FC',
+        'on-background': '#111827',
+        'surface': '#FFFFFF',
+        'on-surface': '#111827',
+        'surface-variant': '#F8F9FC',
+        'on-surface-variant': '#475569',
+        'surface-hover': '#F1F3F9',
+        'muted': '#64748B',
+        'outline': '#E2E5EC',
+        'outline-variant': '#E8EAF0',
+        'outline-focus': '#6366F1',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#F0FDF4',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFFBEB',
+        'on-warning-container': '#78350F',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEF2F2',
+        'on-error-container': '#7F1D1D',
+        'info': '#2563EB',
+        'on-info': '#FFFFFF',
+        'info-container': '#EFF6FF',
+        'on-info-container': '#1E3A8A',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col justify-between p-gutter-xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <header class="w-full max-w-5xl mx-auto flex items-center justify-between">
+      <a href="../auth-sign-in/SignIn.html" class="inline-flex items-center gap-gutter-sm">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#5046E5"></rect>
+          <path d="M9 10.5C9 9.67157 9.67157 9 10.5 9H17.5C20.2614 9 22.5 11.2386 22.5 14C22.5 16.3316 20.9039 18.2902 18.7453 18.8431L22.2 23H18.4L15.3 19H12.5V23H9V10.5ZM12.5 12V16H17.2C18.3046 16 19.2 15.1046 19.2 14C19.2 12.8954 18.3046 12 17.2 12H12.5Z" fill="#FFFFFF"></path>
+          <circle cx="23" cy="9" r="2.25" fill="#EEF2FF"></circle>
+        </svg>
+        <span data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">RetailFlow</span>
+      </a>
+      <div class="flex items-center gap-gutter-xs">
+        <span data-design-text-token="label-sm" class="text-label-sm text-muted">Preview state:</span>
+        <button type="button" onclick="setInviteState(&#39;valid&#39;)" class="px-2.5 py-1 rounded bg-primary-container text-on-primary-container text-label-sm">Valid</button>
+        <button type="button" onclick="setInviteState(&#39;expired&#39;)" class="px-2.5 py-1 rounded bg-surface border border-outline text-on-surface-variant text-label-sm">Expired</button>
+        <button type="button" onclick="setInviteState(&#39;mismatch&#39;)" class="px-2.5 py-1 rounded bg-surface border border-outline text-on-surface-variant text-label-sm">Wrong Email</button>
+      </div>
+    </header>
+
+    <main class="w-full max-w-lg mx-auto my-auto bg-surface border border-outline-variant rounded-lg p-gutter-xl shadow-sm flex flex-col gap-gutter-lg">
+      <!-- Valid Invitation State -->
+      <div id="state-valid" class="flex flex-col gap-gutter-lg">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-12 h-12 rounded-md bg-primary-container text-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">mark_email_read</span>
+          </div>
+          <div>
+            <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">You&#39;re invited to RetailFlow</h1>
+            <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Review your assigned store and read-only role before continuing.</p>
+          </div>
+        </div>
+
+        <div class="bg-surface-variant border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-md" class="text-label-md text-muted">Organization</span>
+            <span data-design-text-token="label-lg" class="text-label-lg text-on-surface">RetailFlow Flagship Group</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-md" class="text-label-md text-muted">Assigned Store</span>
+            <span data-design-text-token="label-lg" class="text-label-lg text-on-surface">Downtown Flagship (#01)</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-md" class="text-label-md text-muted">Invited Email</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">liam.park@retailflow.io</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-md" class="text-label-md text-muted">Assigned Role (Read-Only)</span>
+            <span data-design-text-token="label-sm" class="text-label-sm bg-primary-container text-on-primary-container px-2.5 py-0.5 rounded-full">Cashier / Sales Staff</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-md" class="text-label-md text-muted">Expires</span>
+            <span data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant tabular-nums">Jan 02, 2027 · 11:59 PM</span>
+          </div>
+        </div>
+
+        <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">
+          As a Cashier, you will be authorized to process POS sales, look up product prices, issue receipts, and close your shift drawer.
+        </p>
+
+        <div class="flex items-center justify-between gap-gutter-md pt-gutter-sm border-t border-outline-variant">
+          <button type="button" class="h-11 px-gutter-md rounded bg-surface border border-outline text-on-surface hover:bg-surface-hover">
+            <span data-design-text-token="label-lg" class="text-label-lg">Decline</span>
+          </button>
+          <a href="../auth-otp-verification/OtpVerification.html" class="flex-1 h-11 px-gutter-lg rounded bg-primary text-on-primary hover:bg-primary-hover inline-flex items-center justify-center gap-gutter-sm">
+            <span data-design-text-token="label-lg" class="text-label-lg">Accept &amp; Verify Email</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Expired State -->
+      <div id="state-expired" class="hidden flex flex-col items-center text-center gap-gutter-md py-gutter-md">
+        <div class="w-12 h-12 rounded-full bg-warning-container text-warning flex items-center justify-center">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">schedule</span>
+        </div>
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Invitation Expired</h2>
+        <p data-design-text-token="body-md" class="text-body-md text-on-surface-variant">This invitation link is no longer valid. Contact your Store Manager or System Administrator to request a new invitation.</p>
+        <a href="../auth-sign-in/SignIn.html" class="h-10 px-gutter-lg rounded bg-primary text-on-primary inline-flex items-center justify-center">
+          <span data-design-text-token="label-lg" class="text-label-lg">Return to Sign In</span>
+        </a>
+      </div>
+
+      <!-- Email Mismatch State -->
+      <div id="state-mismatch" class="hidden flex flex-col items-center text-center gap-gutter-md py-gutter-md">
+        <div class="w-12 h-12 rounded-full bg-error-container text-error flex items-center justify-center">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">person_off</span>
+        </div>
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Incorrect Email Account</h2>
+        <p data-design-text-token="body-md" class="text-body-md text-on-surface-variant">This invitation was issued to <span class="font-mono text-mono-md">liam.park@retailflow.io</span>. Sign out of your current session and verify with the invited email.</p>
+        <a href="../auth-sign-in/SignIn.html" class="h-10 px-gutter-lg rounded bg-primary text-on-primary inline-flex items-center justify-center">
+          <span data-design-text-token="label-lg" class="text-label-lg">Switch Account</span>
+        </a>
+      </div>
+    </main>
+
+    <footer class="w-full max-w-5xl mx-auto text-center">
+      <span data-design-text-token="label-sm" class="text-label-sm text-on-surface-variant">Role assignments are enforced by Spring Security on the server</span>
+    </footer>
+  </div>
+
+  <script>
+    function setInviteState(s) {
+      ['valid', 'expired', 'mismatch'].forEach(function(id) {
+        document.getElementById('state-' + id).classList.toggle('hidden', id !== s);
+      });
+    }
+  </script>
+
+
+</body></html>

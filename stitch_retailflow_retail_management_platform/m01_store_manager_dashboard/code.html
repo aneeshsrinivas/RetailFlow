@@ -1,0 +1,399 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Store Manager Dashboard — RetailFlow</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#5046E5',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#4338CA',
+        'primary-active': '#3730A3',
+        'primary-container': '#EEF2FF',
+        'on-primary-container': '#3730A3',
+        'secondary': '#7C3AED',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#F5F3FF',
+        'on-secondary-container': '#5B21B6',
+        'background': '#F7F8FC',
+        'on-background': '#111827',
+        'surface': '#FFFFFF',
+        'on-surface': '#111827',
+        'surface-variant': '#F8F9FC',
+        'on-surface-variant': '#475569',
+        'surface-hover': '#F1F3F9',
+        'muted': '#64748B',
+        'outline': '#E2E5EC',
+        'outline-variant': '#E8EAF0',
+        'outline-focus': '#6366F1',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#F0FDF4',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFFBEB',
+        'on-warning-container': '#78350F',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEF2F2',
+        'on-error-container': '#7F1D1D',
+        'info': '#2563EB',
+        'on-info': '#FFFFFF',
+        'info-container': '#EFF6FF',
+        'on-info-container': '#1E3A8A',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Light Sidebar (248px) -->
+    <aside class="w-[248px] shrink-0 min-h-[1024px] bg-surface border-r border-outline-variant flex flex-col justify-between p-gutter-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-md px-gutter-sm pt-gutter-xs">
+          <div class="flex items-center gap-gutter-sm">
+            <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <rect width="32" height="32" rx="8" fill="#5046E5"></rect>
+              <path d="M9 10.5C9 9.67157 9.67157 9 10.5 9H17.5C20.2614 9 22.5 11.2386 22.5 14C22.5 16.3316 20.9039 18.2902 18.7453 18.8431L22.2 23H18.4L15.3 19H12.5V23H9V10.5ZM12.5 12V16H17.2C18.3046 16 19.2 15.1046 19.2 14C19.2 12.8954 18.3046 12 17.2 12H12.5Z" fill="#FFFFFF"></path>
+              <circle cx="23" cy="9" r="2.25" fill="#EEF2FF"></circle>
+            </svg>
+            <span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">RetailFlow</span>
+          </div>
+          <div class="bg-surface-variant border border-outline-variant rounded px-gutter-sm py-gutter-xs flex items-center justify-between">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="text-label-md text-on-surface">Downtown Flagship</span>
+              <span data-design-text-token="label-sm" class="text-label-sm text-muted">All 4 Registers · Live</span>
+            </div>
+            <span class="w-2 h-2 rounded-full bg-success" aria-label="Store online"></span>
+          </div>
+        </div>
+
+        <nav aria-label="Store Manager workspace" class="flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="px-gutter-sm text-label-sm text-muted">Operations</span>
+            <a href="#" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-sm h-9 rounded bg-primary-container text-on-primary-container">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">analytics</span>
+              <span data-design-text-token="label-lg" class="text-label-lg">Overview</span>
+            </a>
+            <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm h-9 rounded text-on-surface-variant hover:bg-surface-hover hover:text-on-surface transition-colors">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">inventory_2</span>
+              <span data-design-text-token="label-lg" class="text-label-lg">Inventory &amp; SKUs</span>
+            </a>
+            <a href="#" class="flex items-center justify-between px-gutter-sm h-9 rounded text-on-surface-variant hover:bg-surface-hover hover:text-on-surface transition-colors">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">local_shipping</span>
+                <span data-design-text-token="label-lg" class="text-label-lg">Purchase Orders</span>
+              </div>
+              <span class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-primary-container text-on-primary-container tabular-nums">
+                <span data-design-text-token="label-sm" class="text-label-sm">4</span>
+              </span>
+            </a>
+            <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm h-9 rounded text-on-surface-variant hover:bg-surface-hover hover:text-on-surface transition-colors">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">sell</span>
+              <span data-design-text-token="label-lg" class="text-label-lg">Discounts &amp; Pricing</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-outline-variant">
+            <span data-design-text-token="label-sm" class="px-gutter-sm text-label-sm text-muted">Sales Intelligence</span>
+            <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm h-9 rounded text-on-surface-variant hover:bg-surface-hover hover:text-on-surface transition-colors">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">trending_up</span>
+              <span data-design-text-token="label-lg" class="text-label-lg">Demand Forecast</span>
+            </a>
+            <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm h-9 rounded text-on-surface-variant hover:bg-surface-hover hover:text-on-surface transition-colors">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">bar_chart</span>
+              <span data-design-text-token="label-lg" class="text-label-lg">Profitability</span>
+            </a>
+            <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm h-9 rounded text-on-surface-variant hover:bg-surface-hover hover:text-on-surface transition-colors">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">storefront</span>
+              <span data-design-text-token="label-lg" class="text-label-lg">Suppliers</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+
+      <div class="pt-gutter-md border-t border-outline-variant flex items-center justify-between px-gutter-xs">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-medium text-label-md">DR</div>
+          <div class="flex flex-col">
+            <span data-design-text-token="label-md" class="text-label-md text-on-surface">David Ross</span>
+            <span data-design-text-token="label-sm" class="text-label-sm text-muted">Store Manager</span>
+          </div>
+        </div>
+        <button type="button" aria-label="Sign out" class="p-1.5 rounded text-muted hover:bg-surface-hover hover:text-on-surface transition-colors">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Shell -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="h-16 bg-surface border-b border-outline-variant px-gutter-xl flex items-center justify-between">
+        <div class="flex items-center gap-gutter-sm">
+          <span data-design-text-token="body-sm" class="text-body-sm text-muted">Store Manager</span>
+          <span class="text-muted">/</span>
+          <span data-design-text-token="label-lg" class="text-label-lg text-on-surface">Store Overview</span>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <button type="button" class="h-9 px-gutter-md rounded bg-surface-variant border border-outline-variant text-on-surface-variant hover:border-outline flex items-center gap-gutter-md transition-colors">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">search</span>
+            <span data-design-text-token="body-sm" class="text-body-sm">Search SKU, PO, or supplier...</span>
+            <kbd data-design-text-token="mono-sm" class="font-mono text-mono-sm text-muted bg-surface border border-outline-variant px-1.5 rounded">⌘K</kbd>
+          </button>
+          <button type="button" aria-label="Notifications" class="relative w-9 h-9 rounded bg-surface border border-outline-variant hover:bg-surface-hover flex items-center justify-center text-on-surface-variant transition-colors">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span>
+            <span class="w-2 h-2 rounded-full bg-primary absolute top-1.5 right-1.5"></span>
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 p-gutter-xl flex flex-col gap-gutter-lg max-w-7xl w-full mx-auto">
+        <!-- Page Header -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Store Performance &amp; Replenishment</h1>
+            <p data-design-text-token="body-md" class="text-body-md text-on-surface-variant">Real-time margin, stock health, and AI-validated purchase order proposals.</p>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <button type="button" class="h-10 px-gutter-md rounded bg-surface border border-outline text-on-surface hover:bg-surface-hover inline-flex items-center gap-gutter-xs transition-colors">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+              <span data-design-text-token="label-lg" class="text-label-lg">Export Report</span>
+            </button>
+            <button type="button" class="h-10 px-gutter-md rounded bg-primary text-on-primary hover:bg-primary-hover inline-flex items-center gap-gutter-xs transition-colors">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+              <span data-design-text-token="label-lg" class="text-label-lg">Create Purchase Order</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4-Column Financial & Stock KPIs -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+          <article class="bg-surface border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="text-label-md text-on-surface-variant">30-Day Revenue</span>
+              <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">payments</span>
+            </div>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">$184,920.00</span>
+            <span data-design-text-token="label-sm" class="text-label-sm text-success tabular-nums">+11.8% vs prior 30d</span>
+          </article>
+
+          <article class="bg-surface border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="text-label-md text-on-surface-variant">Gross Margin</span>
+              <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">pie_chart</span>
+            </div>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">31.4%</span>
+            <span data-design-text-token="label-sm" class="text-label-sm text-success tabular-nums">+1.2 pts margin lift</span>
+          </article>
+
+          <article class="bg-surface border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="text-label-md text-on-surface-variant">Low-Stock SKUs</span>
+              <span class="material-symbols-outlined text-[18px] text-warning" aria-hidden="true">warning</span>
+            </div>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">14</span>
+            <span data-design-text-token="label-sm" class="text-label-sm text-warning">4 critical · PO ready</span>
+          </article>
+
+          <article class="bg-surface border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="text-label-md text-on-surface-variant">Pending POs</span>
+              <span class="material-symbols-outlined text-[18px] text-secondary" aria-hidden="true">local_shipping</span>
+            </div>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">4 Orders</span>
+            <span data-design-text-token="label-sm" class="text-label-sm text-muted tabular-nums">$8,420.00 in transit</span>
+          </article>
+        </section>
+
+        <!-- Forecast Chart + AI Replenishment Proposal -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+          <!-- Sales vs AI Demand Forecast -->
+          <div class="lg:col-span-7 bg-surface border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Sales &amp; AI Demand Forecast</h2>
+                <p data-design-text-token="body-sm" class="text-body-sm text-muted">7-day actuals vs. predicted New Year&#39;s Eve &amp; weekend demand</p>
+              </div>
+              <div class="flex items-center gap-gutter-md">
+                <span class="inline-flex items-center gap-1.5 text-label-sm text-on-surface-variant">
+                  <span class="w-2.5 h-2.5 rounded-sm bg-primary"></span> Actual
+                </span>
+                <span class="inline-flex items-center gap-1.5 text-label-sm text-on-surface-variant">
+                  <span class="w-2.5 h-2.5 rounded-sm bg-primary-container border border-primary"></span> Forecast
+                </span>
+              </div>
+            </div>
+
+            <!-- Clean SVG Bar Chart -->
+            <div class="w-full pt-gutter-sm">
+              <div class="grid grid-cols-7 gap-gutter-md items-end h-48 border-b border-outline-variant pb-gutter-sm">
+                <div class="flex flex-col items-center gap-1 h-full justify-end">
+                  <div class="w-full bg-primary rounded-t" style="height: 58%;"></div>
+                </div>
+                <div class="flex flex-col items-center gap-1 h-full justify-end">
+                  <div class="w-full bg-primary rounded-t" style="height: 64%;"></div>
+                </div>
+                <div class="flex flex-col items-center gap-1 h-full justify-end">
+                  <div class="w-full bg-primary rounded-t" style="height: 72%;"></div>
+                </div>
+                <div class="flex flex-col items-center gap-1 h-full justify-end">
+                  <div class="w-full bg-primary rounded-t" style="height: 84%;"></div>
+                </div>
+                <div class="flex flex-col items-center gap-1 h-full justify-end">
+                  <div class="w-full bg-primary-container border border-primary rounded-t" style="height: 94%;"></div>
+                </div>
+                <div class="flex flex-col items-center gap-1 h-full justify-end">
+                  <div class="w-full bg-primary-container border border-primary rounded-t" style="height: 88%;"></div>
+                </div>
+                <div class="flex flex-col items-center gap-1 h-full justify-end">
+                  <div class="w-full bg-primary-container border border-primary rounded-t" style="height: 76%;"></div>
+                </div>
+              </div>
+              <div class="grid grid-cols-7 gap-gutter-md pt-gutter-xs text-center">
+                <span data-design-text-token="label-sm" class="text-label-sm text-muted">Mon</span>
+                <span data-design-text-token="label-sm" class="text-label-sm text-muted">Tue</span>
+                <span data-design-text-token="label-sm" class="text-label-sm text-muted">Wed</span>
+                <span data-design-text-token="label-sm" class="text-label-sm text-on-surface font-medium">Thu</span>
+                <span data-design-text-token="label-sm" class="text-label-sm text-primary font-medium">Fri*</span>
+                <span data-design-text-token="label-sm" class="text-label-sm text-primary font-medium">Sat*</span>
+                <span data-design-text-token="label-sm" class="text-label-sm text-primary font-medium">Sun*</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- AI Replenishment Proposal Card -->
+          <!-- COMPONENT: card-action -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="lg:col-span-5 bg-surface border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="label-sm" class="bg-secondary-container text-on-secondary-container px-2.5 py-0.5 rounded-full">AI Replenishment</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-muted">96% confidence</span>
+              </div>
+              <h2 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Dairy &amp; Bakery Restock Proposal</h2>
+              <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">
+                4 high-velocity SKUs are projected to stock out within 48 hours based on POS velocity and weekend uplift.
+              </p>
+              <div class="bg-surface-variant border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">PO-2026-0842</span>
+                  <span data-design-text-token="title-md" class="text-title-md text-on-surface tabular-nums">$2,480.00</span>
+                </div>
+                <span data-design-text-token="body-sm" class="text-body-sm text-muted">Supplier: Valley Fresh Distributors · Lead time 18h</span>
+              </div>
+            </div>
+            <footer class="flex items-center justify-end gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+              <button type="button" class="h-10 px-gutter-md rounded bg-surface border border-outline text-on-surface hover:bg-surface-hover text-label-md">Edit Quantities</button>
+              <button type="button" class="h-10 px-gutter-md rounded bg-primary text-on-primary hover:bg-primary-hover text-label-md">Approve &amp; Send PO</button>
+            </footer>
+          </article>
+        </section>
+
+        <!-- Top Performing SKUs Table -->
+        <section class="flex flex-col gap-gutter-sm">
+          <h2 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Top Velocity SKUs</h2>
+          <div class="bg-surface border border-outline-variant rounded-md overflow-hidden shadow-sm">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-surface-variant border-b border-outline-variant">
+                <tr>
+                  <th scope="col" class="px-gutter-md py-gutter-sm"><span data-design-text-token="label-md" class="text-label-md text-on-surface-variant">SKU</span></th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm"><span data-design-text-token="label-md" class="text-label-md text-on-surface-variant">Product</span></th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm"><span data-design-text-token="label-md" class="text-label-md text-on-surface-variant">Stock</span></th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm"><span data-design-text-token="label-md" class="text-label-md text-on-surface-variant">7d Units</span></th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm text-right"><span data-design-text-token="label-md" class="text-label-md text-on-surface-variant">Margin</span></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline-variant">
+                <tr class="hover:bg-surface-hover transition-colors">
+                  <td class="px-gutter-md py-gutter-md font-mono text-mono-md text-on-surface">SKU-10482</td>
+                  <td class="px-gutter-md py-gutter-md text-body-sm text-on-surface font-medium">Organic Whole Milk 1L</td>
+                  <td class="px-gutter-md py-gutter-md"><span class="bg-success-container text-on-success-container text-label-sm px-2.5 py-0.5 rounded-full tabular-nums">42 in stock</span></td>
+                  <td class="px-gutter-md py-gutter-md text-body-sm text-on-surface tabular-nums">318</td>
+                  <td class="px-gutter-md py-gutter-md text-right text-body-sm text-success tabular-nums font-medium">34.2%</td>
+                </tr>
+                <tr class="hover:bg-surface-hover transition-colors">
+                  <td class="px-gutter-md py-gutter-md font-mono text-mono-md text-on-surface">SKU-20411</td>
+                  <td class="px-gutter-md py-gutter-md text-body-sm text-on-surface font-medium">Artisan Sourdough Loaf</td>
+                  <td class="px-gutter-md py-gutter-md"><span class="bg-warning-container text-on-warning-container text-label-sm px-2.5 py-0.5 rounded-full tabular-nums">4 left</span></td>
+                  <td class="px-gutter-md py-gutter-md text-body-sm text-on-surface tabular-nums">214</td>
+                  <td class="px-gutter-md py-gutter-md text-right text-body-sm text-success tabular-nums font-medium">41.0%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

@@ -1,0 +1,289 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transaction History — RetailFlow</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#5046E5',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#4338CA',
+        'primary-active': '#3730A3',
+        'primary-container': '#EEF2FF',
+        'on-primary-container': '#3730A3',
+        'secondary': '#7C3AED',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#F5F3FF',
+        'on-secondary-container': '#5B21B6',
+        'background': '#F7F8FC',
+        'on-background': '#111827',
+        'surface': '#FFFFFF',
+        'on-surface': '#111827',
+        'surface-variant': '#F8F9FC',
+        'on-surface-variant': '#475569',
+        'surface-hover': '#F1F3F9',
+        'muted': '#64748B',
+        'outline': '#E2E5EC',
+        'outline-variant': '#E8EAF0',
+        'outline-focus': '#6366F1',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#F0FDF4',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFFBEB',
+        'on-warning-container': '#78350F',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEF2F2',
+        'on-error-container': '#7F1D1D',
+        'info': '#2563EB',
+        'on-info': '#FFFFFF',
+        'info-container': '#EFF6FF',
+        'on-info-container': '#1E3A8A',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside class="w-[248px] shrink-0 min-h-[1024px] bg-surface border-r border-outline-variant flex flex-col justify-between p-gutter-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-md px-gutter-sm pt-gutter-xs">
+          <div class="flex items-center gap-gutter-sm">
+            <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <rect width="32" height="32" rx="8" fill="#5046E5"></rect>
+              <path d="M9 10.5C9 9.67157 9.67157 9 10.5 9H17.5C20.2614 9 22.5 11.2386 22.5 14C22.5 16.3316 20.9039 18.2902 18.7453 18.8431L22.2 23H18.4L15.3 19H12.5V23H9V10.5ZM12.5 12V16H17.2C18.3046 16 19.2 15.1046 19.2 14C19.2 12.8954 18.3046 12 17.2 12H12.5Z" fill="#FFFFFF"></path>
+              <circle cx="23" cy="9" r="2.25" fill="#EEF2FF"></circle>
+            </svg>
+            <span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">RetailFlow</span>
+          </div>
+          <div class="bg-surface-variant border border-outline-variant rounded px-gutter-sm py-gutter-xs flex items-center justify-between">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="text-label-md text-on-surface">Downtown Flagship</span>
+              <span data-design-text-token="label-sm" class="text-label-sm text-muted">Register #02 · Open</span>
+            </div>
+            <span class="w-2 h-2 rounded-full bg-success" aria-label="Register online"></span>
+          </div>
+        </div>
+        <nav aria-label="Cashier workspace" class="flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="px-gutter-sm text-label-sm text-muted">Billing &amp; POS</span>
+            <a href="../cashier-dashboard/CashierDashboard.html" class="flex items-center gap-gutter-sm px-gutter-sm h-9 rounded text-on-surface-variant hover:bg-surface-hover hover:text-on-surface transition-colors">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+              <span data-design-text-token="label-lg" class="text-label-lg">Dashboard</span>
+            </a>
+            <a href="../cashier-pos/PointOfSale.html" class="flex items-center gap-gutter-sm px-gutter-sm h-9 rounded text-on-surface-variant hover:bg-surface-hover hover:text-on-surface transition-colors">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">point_of_sale</span>
+              <span data-design-text-token="label-lg" class="text-label-lg">Point of Sale</span>
+            </a>
+            <a href="../cashier-product-lookup/ProductLookup.html" class="flex items-center gap-gutter-sm px-gutter-sm h-9 rounded text-on-surface-variant hover:bg-surface-hover hover:text-on-surface transition-colors">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">qr_code_scanner</span>
+              <span data-design-text-token="label-lg" class="text-label-lg">Product Lookup</span>
+            </a>
+          </div>
+          <div class="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-outline-variant">
+            <span data-design-text-token="label-sm" class="px-gutter-sm text-label-sm text-muted">Shift &amp; History</span>
+            <a href="#" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-sm h-9 rounded bg-primary-container text-on-primary-container">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">receipt_long</span>
+              <span data-design-text-token="label-lg" class="text-label-lg">Recent Invoices</span>
+            </a>
+            <a href="../cashier-daily-summary/DailySalesSummary.html" class="flex items-center gap-gutter-sm px-gutter-sm h-9 rounded text-on-surface-variant hover:bg-surface-hover hover:text-on-surface transition-colors">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">account_balance_wallet</span>
+              <span data-design-text-token="label-lg" class="text-label-lg">Shift Closeout</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+      <div class="pt-gutter-md border-t border-outline-variant flex items-center justify-between px-gutter-xs">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-medium text-label-md">MC</div>
+          <div class="flex flex-col">
+            <span data-design-text-token="label-md" class="text-label-md text-on-surface">Maya Chen</span>
+            <span data-design-text-token="label-sm" class="text-label-sm text-muted">Cashier · Morning</span>
+          </div>
+        </div>
+        <a href="../auth-sign-in/SignIn.html" aria-label="Sign out" class="p-1.5 rounded text-muted hover:bg-surface-hover hover:text-on-surface transition-colors">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="h-16 bg-surface border-b border-outline-variant px-gutter-xl flex items-center justify-between">
+        <div class="flex items-center gap-gutter-sm">
+          <span data-design-text-token="body-sm" class="text-body-sm text-muted">Cashier Workspace</span>
+          <span class="text-muted">/</span>
+          <span data-design-text-token="label-lg" class="text-label-lg text-on-surface">Transaction History</span>
+        </div>
+        <a href="../cashier-pos/PointOfSale.html" class="h-9 px-gutter-md rounded bg-primary text-on-primary hover:bg-primary-hover inline-flex items-center gap-gutter-xs transition-colors">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">point_of_sale</span>
+          <span data-design-text-token="label-md" class="text-label-md">Open POS</span>
+        </a>
+      </header>
+
+      <main class="flex-1 p-gutter-xl max-w-7xl w-full mx-auto flex flex-col gap-gutter-lg">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Recent Invoices &amp; Returns</h1>
+            <p data-design-text-token="body-md" class="text-body-md text-on-surface-variant">Register #02 shift transactions, receipt reprints, and refund authorizations.</p>
+          </div>
+        </div>
+
+        <div class="bg-surface border border-outline-variant rounded-md p-gutter-md flex flex-wrap items-center gap-gutter-md">
+          <div class="flex-1 min-w-[240px] relative flex items-center">
+            <span class="material-symbols-outlined text-[18px] text-muted absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+            <input id="tx-search" type="search" placeholder="Filter by invoice number, card last 4, or customer..." class="w-full h-10 pl-9 pr-3 rounded bg-surface-variant border border-outline text-body-sm text-on-surface focus:bg-surface focus:border-outline-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          </div>
+          <select id="tx-filter" aria-label="Payment method filter" class="h-10 px-3 rounded bg-surface border border-outline text-body-sm text-on-surface focus:border-outline-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <option value="all">All Methods</option>
+            <option value="Card">Card</option>
+            <option value="Cash">Cash</option>
+            <option value="Digital">Digital / QR</option>
+          </select>
+        </div>
+
+        <div class="bg-surface border border-outline-variant rounded-md overflow-hidden shadow-sm">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-surface-variant border-b border-outline-variant">
+              <tr>
+                <th scope="col" class="px-gutter-md py-gutter-sm"><span data-design-text-token="label-md" class="text-label-md text-on-surface-variant">Invoice</span></th>
+                <th scope="col" class="px-gutter-md py-gutter-sm"><span data-design-text-token="label-md" class="text-label-md text-on-surface-variant">Time</span></th>
+                <th scope="col" class="px-gutter-md py-gutter-sm"><span data-design-text-token="label-md" class="text-label-md text-on-surface-variant">Items</span></th>
+                <th scope="col" class="px-gutter-md py-gutter-sm"><span data-design-text-token="label-md" class="text-label-md text-on-surface-variant">Method</span></th>
+                <th scope="col" class="px-gutter-md py-gutter-sm"><span data-design-text-token="label-md" class="text-label-md text-on-surface-variant">Status</span></th>
+                <th scope="col" class="px-gutter-md py-gutter-sm text-right"><span data-design-text-token="label-md" class="text-label-md text-on-surface-variant">Total</span></th>
+                <th scope="col" class="px-gutter-md py-gutter-sm text-right"><span data-design-text-token="label-md" class="text-label-md text-on-surface-variant">Action</span></th>
+              </tr>
+            </thead>
+            <tbody id="tx-body" class="divide-y divide-outline-variant">
+              <tr data-method="Card" class="hover:bg-surface-hover transition-colors">
+                <td class="px-gutter-md py-gutter-md"><span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">INV-2026-4919</span></td>
+                <td class="px-gutter-md py-gutter-md tabular-nums"><span data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">09:42 AM</span></td>
+                <td class="px-gutter-md py-gutter-md tabular-nums"><span data-design-text-token="body-sm" class="text-body-sm text-on-surface">4 items</span></td>
+                <td class="px-gutter-md py-gutter-md"><span data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Card ••4291</span></td>
+                <td class="px-gutter-md py-gutter-md"><span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container text-label-sm">Paid</span></td>
+                <td class="px-gutter-md py-gutter-md text-right tabular-nums"><span data-design-text-token="body-md" class="text-body-md font-medium">$32.63</span></td>
+                <td class="px-gutter-md py-gutter-md text-right"><a href="../cashier-invoice-receipt/InvoiceReceipt.html" class="text-label-md text-primary hover:underline">Receipt</a></td>
+              </tr>
+              <tr data-method="Cash" class="hover:bg-surface-hover transition-colors">
+                <td class="px-gutter-md py-gutter-md"><span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">INV-2026-4918</span></td>
+                <td class="px-gutter-md py-gutter-md tabular-nums"><span data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">09:28 AM</span></td>
+                <td class="px-gutter-md py-gutter-md tabular-nums"><span data-design-text-token="body-sm" class="text-body-sm text-on-surface">11 items</span></td>
+                <td class="px-gutter-md py-gutter-md"><span data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Cash</span></td>
+                <td class="px-gutter-md py-gutter-md"><span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container text-label-sm">Paid</span></td>
+                <td class="px-gutter-md py-gutter-md text-right tabular-nums"><span data-design-text-token="body-md" class="text-body-md font-medium">$128.40</span></td>
+                <td class="px-gutter-md py-gutter-md text-right"><a href="../cashier-invoice-receipt/InvoiceReceipt.html" class="text-label-md text-primary hover:underline">Receipt</a></td>
+              </tr>
+              <tr data-method="Digital" class="hover:bg-surface-hover transition-colors">
+                <td class="px-gutter-md py-gutter-md"><span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">INV-2026-4917</span></td>
+                <td class="px-gutter-md py-gutter-md tabular-nums"><span data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">09:11 AM</span></td>
+                <td class="px-gutter-md py-gutter-md tabular-nums"><span data-design-text-token="body-sm" class="text-body-sm text-on-surface">3 items</span></td>
+                <td class="px-gutter-md py-gutter-md"><span data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Digital / QR</span></td>
+                <td class="px-gutter-md py-gutter-md"><span class="px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container text-label-sm">Partial Refund</span></td>
+                <td class="px-gutter-md py-gutter-md text-right tabular-nums"><span data-design-text-token="body-md" class="text-body-md font-medium">$44.10</span></td>
+                <td class="px-gutter-md py-gutter-md text-right"><a href="../cashier-invoice-receipt/InvoiceReceipt.html" class="text-label-md text-primary hover:underline">Receipt</a></td>
+              </tr>
+              <tr data-method="Card" class="hover:bg-surface-hover transition-colors">
+                <td class="px-gutter-md py-gutter-md"><span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">INV-2026-4916</span></td>
+                <td class="px-gutter-md py-gutter-md tabular-nums"><span data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">08:54 AM</span></td>
+                <td class="px-gutter-md py-gutter-md tabular-nums"><span data-design-text-token="body-sm" class="text-body-sm text-on-surface">6 items</span></td>
+                <td class="px-gutter-md py-gutter-md"><span data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Card ••1084</span></td>
+                <td class="px-gutter-md py-gutter-md"><span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container text-label-sm">Paid</span></td>
+                <td class="px-gutter-md py-gutter-md text-right tabular-nums"><span data-design-text-token="body-md" class="text-body-md font-medium">$61.25</span></td>
+                <td class="px-gutter-md py-gutter-md text-right"><a href="../cashier-invoice-receipt/InvoiceReceipt.html" class="text-label-md text-primary hover:underline">Receipt</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script>
+    const search = document.getElementById('tx-search');
+    const filter = document.getElementById('tx-filter');
+    const rows = document.querySelectorAll('#tx-body tr');
+    function applyFilter() {
+      const q = search.value.toLowerCase();
+      const m = filter.value;
+      rows.forEach(r => {
+        const matchQ = r.textContent.toLowerCase().includes(q);
+        const matchM = m === 'all' || r.dataset.method === m;
+        r.hidden = !(matchQ && matchM);
+      });
+    }
+    search.addEventListener('input', applyFilter);
+    filter.addEventListener('change', applyFilter);
+  </script>
+
+
+</body></html>

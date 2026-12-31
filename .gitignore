@@ -1,0 +1,163 @@
+node_modules/
+.next/
+out/
+dist/
+.env
+.env.local
+.env*.local
+*.log
+.DS_Store
+Thumbs.db
+
+# ==================================================
+# RETAILFLOW - ROOT GITIGNORE
+# ==================================================
+
+# Node.js dependencies
+node_modules/
+.pnpm-store/
+.npm/
+.bun/
+
+# Next.js
+.next/
+out/
+.vercel/
+
+# Build outputs
+dist/
+build/
+target/
+.turbo/
+.cache/
+*.tsbuildinfo
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+*.local
+.envrc
+
+# Credentials and private keys
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+credentials.json
+service-account*.json
+secrets/
+application-local.yml
+application-local.yaml
+application-local.properties
+application-secrets.yml
+application-secrets.properties
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Testing and coverage
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+
+# Java and Spring Boot
+*.class
+*.war
+*.ear
+.gradle/
+.mvn/timing.properties
+hs_err_pid*
+replay_pid*
+
+# Preserve Maven wrapper
+!.mvn/wrapper/maven-wrapper.jar
+!mvnw
+!mvnw.cmd
+
+# IDE files
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+.project
+.classpath
+.settings/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+desktop.ini
+
+# Temporary files
+*.tmp
+*.temp
+*.swp
+*.swo
+*.bak
+*~
+
+# Python utilities
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Local database and runtime data
+*.db
+*.sqlite
+*.sqlite3
+postgres-data/
+redis-data/
+pgdata/
+dump.rdb
+*.dump
+
+# Local backups
+backups/
+backup/
+*.zip
+*.rar
+*.7z
+
+# Browser authentication state
+playwright/.auth/
+storageState.json
+
+# ==================================================
+# IMPORTANT PROJECT FILES TO RETAIN
+# ==================================================
+
+!package.json
+!bun.lock
+!bun.lockb
+!package-lock.json
+!tsconfig.json
+!next.config.ts
+!README.md
+!.env.example
+!Dockerfile
+!docker-compose.yml
+!compose.yml
+!pom.xml
+
+# Original Google Stitch design references
+!stitch_retailflow_retail_management_platform/
+!stitch_retailflow_retail_management_platform/**/code.html
+!stitch_retailflow_retail_management_platform/**/screen.png
+

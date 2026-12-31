@@ -1,0 +1,88 @@
+"use client";
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import {
+  getStoredMockSession,
+  logoutSession,
+  setMockSessionByEmail,
+} from "@/services/auth.service";
+import type { AuthSession, AuthenticatedUser } from "@/types/auth.types";
+
+interface AuthContextValue {
+  session: AuthSession | null;
+  user: AuthenticatedUser | null;
+  isLoading: boolean;
+  setSession: (session: AuthSession | null) => void;
+  switchMockUser: (email: string) => AuthSession | null;
+  logout: () => Promise<void>;
+}
+
+const AuthContext = createContext<AuthContextValue | null>(null);
+
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const queryClient = useQueryClient();
+  const [session, setSessionState] = useState<AuthSession | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const existing = getStoredMockSession();
+    setSessionState(existing);
+    setIsLoading(false);
+  }, []);
+
+  const setSession = useCallback(
+    (next: AuthSession | null) => {
+      setSessionState(next);
+      if (!next) {
+        queryClient.clear();
+      }
+    },
+    [queryClient]
+  );
+
+  const switchMockUser = useCallback(
+    (email: string) => {
+      queryClient.clear();
+      const next = setMockSessionByEmail(email);
+      setSessionState(next);
+      return next;
+    },
+    [queryClient]
+  );
+
+  const logout = useCallback(async () => {
+    await logoutSession();
+    queryClient.clear();
+    setSessionState(null);
+  }, [queryClient]);
+
+  return (
+    <AuthContext.Provider
+      value={{
+        session,
+        user: session?.user ?? null,
+        isLoading,
+        setSession,
+        switchMockUser,
+        logout,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export function useAuthContext(): AuthContextValue {
+  const ctx = useContext(AuthContext);
+  if (!ctx) {
+    throw new Error("useAuthContext must be used inside AuthProvider");
+  }
+  return ctx;
+}

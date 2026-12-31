@@ -1,0 +1,182 @@
+"use client";
+
+import Link from "next/link";
+import { Card, MetricCard } from "@/components/ui/Card";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { MOCK_AUTH_USERS } from "@/mocks/users.mock";
+import { ROLE_LABELS } from "@/config/roles";
+
+const BRANCHES = [
+  { id: "STR-01", name: "Downtown Flagship", manager: "David Ross", status: "ACTIVE", revenue: "$128,420.00", terminals: 4 },
+  { id: "STR-02", name: "Westside Express", manager: "Priya Patel", status: "ACTIVE", revenue: "$94,180.00", terminals: 3 },
+];
+
+const AUDIT_EVENTS = [
+  { id: "AUD-904", actor: "Sarah Lin", action: "Approved supplier onboarding", target: "RoastCraft Distributors (SUP-104)", time: "14 mins ago", outcome: "SUCCESS" },
+  { id: "AUD-903", actor: "Sarah Lin", action: "Updated store tax profile", target: "Westside Express (STR-02)", time: "2 hours ago", outcome: "SUCCESS" },
+  { id: "AUD-902", actor: "David Ross", action: "Invited new cashier", target: "maya.new@retailflow.test", time: "5 hours ago", outcome: "PENDING" },
+  { id: "AUD-901", actor: "System", action: "Suspended inactive account", target: "suspended@retailflow.test", time: "Yesterday", outcome: "WARNING" },
+];
+
+export default function AdminDashboardPage() {
+  const activeUsers = MOCK_AUTH_USERS.filter((u) => u.status === "ACTIVE").length;
+  const pendingApprovals = MOCK_AUTH_USERS.filter((u) => u.status === "PENDING_APPROVAL").length;
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight text-ink">
+            Administrator Dashboard
+          </h1>
+          <p className="text-sm text-ink-secondary">
+            Organization-wide user governance, branch health, and compliance overview.
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Link href="/admin/supplier-approvals">
+            <Button variant="outline">Review Approvals ({pendingApprovals})</Button>
+          </Link>
+          <Link href="/admin/users/invite">
+            <Button>
+              <span className="material-symbols-outlined text-[18px]">person_add</span>
+              Invite User
+            </Button>
+          </Link>
+        </div>
+      </div>
+
+      {/* KPI Metrics */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <MetricCard
+          label="Total Users"
+          value={String(MOCK_AUTH_USERS.length)}
+          trend="+2 this month"
+          icon="group"
+        />
+        <MetricCard
+          label="Active Accounts"
+          value={String(activeUsers)}
+          trend="92.4% active"
+          icon="verified_user"
+        />
+        <MetricCard
+          label="Active Branches"
+          value={String(BRANCHES.length)}
+          trend="All operational"
+          icon="store"
+        />
+        <MetricCard
+          label="Pending Approvals"
+          value={String(pendingApprovals)}
+          trend="Supplier queue"
+          trendPositive={pendingApprovals === 0}
+          icon="fact_check"
+        />
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Branch Performance */}
+        <Card className="lg:col-span-2 overflow-hidden">
+          <div className="flex items-center justify-between border-b border-outline-subtle px-5 py-4">
+            <h2 className="text-base font-semibold text-ink">Branch Performance</h2>
+            <Link href="/admin/stores" className="text-xs font-medium text-primary hover:underline">
+              Manage branches →
+            </Link>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-surface-variant text-xs font-medium text-ink-muted">
+                <tr>
+                  <th className="px-5 py-3">Branch</th>
+                  <th className="px-5 py-3">Manager</th>
+                  <th className="px-5 py-3">Terminals</th>
+                  <th className="px-5 py-3">Status</th>
+                  <th className="px-5 py-3 text-right">Monthly Revenue</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-outline-subtle">
+                {BRANCHES.map((b) => (
+                  <tr key={b.id} className="hover:bg-surface-hover/50">
+                    <td className="px-5 py-3">
+                      <p className="font-medium text-ink">{b.name}</p>
+                      <p className="font-mono text-xs text-ink-muted">{b.id}</p>
+                    </td>
+                    <td className="px-5 py-3 text-ink-secondary">{b.manager}</td>
+                    <td className="px-5 py-3 tabular-nums text-ink-secondary">{b.terminals}</td>
+                    <td className="px-5 py-3">
+                      <Badge variant="success">{b.status}</Badge>
+                    </td>
+                    <td className="px-5 py-3 text-right font-medium tabular-nums text-ink">
+                      {b.revenue}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+
+        {/* Account Status Distribution */}
+        <Card className="p-5 space-y-4">
+          <h2 className="text-base font-semibold text-ink">Account Status</h2>
+          <div className="space-y-3">
+            {[
+              { label: "Active", count: activeUsers, variant: "success" as const },
+              { label: "Pending Approval", count: pendingApprovals, variant: "warning" as const },
+              { label: "Suspended", count: MOCK_AUTH_USERS.filter((u) => u.status === "SUSPENDED").length, variant: "error" as const },
+              { label: "Rejected / Deactivated", count: MOCK_AUTH_USERS.filter((u) => u.status === "REJECTED" || u.status === "DEACTIVATED").length, variant: "neutral" as const },
+            ].map((row) => (
+              <div key={row.label} className="flex items-center justify-between text-sm">
+                <span className="text-ink-secondary">{row.label}</span>
+                <Badge variant={row.variant}>{row.count}</Badge>
+              </div>
+            ))}
+          </div>
+          <div className="pt-3 border-t border-outline-subtle">
+            <p className="text-xs font-medium text-ink-muted mb-2">Role Breakdown</p>
+            <div className="grid grid-cols-2 gap-2 text-xs">
+              {(["ADMIN", "MANAGER", "CASHIER", "SUPPLIER"] as const).map((r) => (
+                <div key={r} className="rounded-md bg-surface-variant px-3 py-2 flex justify-between">
+                  <span className="text-ink-secondary">{ROLE_LABELS[r]}</span>
+                  <span className="font-semibold tabular-nums text-ink">
+                    {MOCK_AUTH_USERS.filter((u) => u.role === r).length}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </Card>
+      </div>
+
+      {/* Recent Administrative Activity */}
+      <Card className="overflow-hidden">
+        <div className="flex items-center justify-between border-b border-outline-subtle px-5 py-4">
+          <h2 className="text-base font-semibold text-ink">Recent Administrative Actions</h2>
+          <Link href="/admin/audit-logs" className="text-xs font-medium text-primary hover:underline">
+            View audit log →
+          </Link>
+        </div>
+        <div className="divide-y divide-outline-subtle">
+          {AUDIT_EVENTS.map((ev) => (
+            <div key={ev.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-5 py-3.5 hover:bg-surface-hover/50">
+              <div>
+                <p className="text-sm font-medium text-ink">{ev.action}</p>
+                <p className="text-xs text-ink-muted">
+                  <span className="font-medium text-ink-secondary">{ev.actor}</span> · {ev.target}
+                </p>
+              </div>
+              <div className="flex items-center gap-3">
+                <Badge variant={ev.outcome === "SUCCESS" ? "success" : ev.outcome === "PENDING" ? "info" : "warning"}>
+                  {ev.outcome}
+                </Badge>
+                <span className="text-xs text-ink-muted tabular-nums">{ev.time}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </Card>
+    </div>
+  );
+}

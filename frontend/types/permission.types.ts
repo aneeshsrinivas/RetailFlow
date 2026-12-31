@@ -1,0 +1,80 @@
+export type UserRole = "ADMIN" | "MANAGER" | "CASHIER" | "SUPPLIER";
+
+export type AccountStatus =
+  | "INVITED"
+  | "PENDING_APPROVAL"
+  | "ACTIVE"
+  | "REJECTED"
+  | "SUSPENDED"
+  | "DEACTIVATED";
+
+export type Permission =
+  // 01. User Administration
+  | "USER_VIEW"
+  | "USER_INVITE_MANAGER"
+  | "USER_INVITE_CASHIER"
+  | "USER_INVITE_SUPPLIER"
+  | "USER_SUSPEND"
+  | "USER_RESTORE"
+  | "USER_CHANGE_ROLE"
+  | "SUPPLIER_APPROVE"
+  | "SUPPLIER_REJECT"
+  // 02. Store & Branch Management
+  | "STORE_MANAGE"
+  // 03. Billing & Payments
+  | "POS_ACCESS"
+  | "SALE_CREATE"
+  | "PAYMENT_PROCESS"
+  | "INVOICE_PRINT"
+  | "TRANSACTION_VIEW_OWN"
+  | "TRANSACTION_VIEW_STORE"
+  | "REFUND_REQUEST"
+  | "REFUND_APPROVE"
+  | "SHIFT_CLOSE"
+  // 04. Product Management
+  | "PRODUCT_VIEW"
+  | "PRODUCT_CREATE"
+  | "PRODUCT_UPDATE"
+  | "PRODUCT_ARCHIVE"
+  | "PRODUCT_COST_VIEW"
+  | "CATEGORY_MANAGE"
+  // 05. Inventory Management
+  | "INVENTORY_VIEW"
+  | "INVENTORY_ADJUST"
+  | "STOCK_MOVEMENT_VIEW"
+  | "REORDER_THRESHOLD_MANAGE"
+  // 06. Purchase Orders
+  | "PURCHASE_ORDER_CREATE"
+  | "PURCHASE_ORDER_SEND"
+  | "PURCHASE_ORDER_VIEW"
+  | "GOODS_RECEIPT_CONFIRM"
+  // 07. Supplier Operations
+  | "SUPPLIER_VIEW"
+  | "SUPPLIER_MANAGE"
+  | "PURCHASE_ORDER_ACCEPT"
+  | "PURCHASE_ORDER_REJECT"
+  | "SHIPMENT_UPDATE"
+  | "SUPPLIER_SUPPLY_HISTORY_VIEW"
+  | "SUPPLIER_CATALOG_MANAGE"
+  | "SUPPLIER_PROFILE_MANAGE"
+  // 08. Discounts & Pricing
+  | "PROMOTION_MANAGE"
+  | "DISCOUNT_APPLY"
+  | "TAX_RULE_ASSIGN"
+  // 09. Sales & Financial Reporting
+  | "ORG_REPORT_VIEW"
+  | "SALES_REPORT_VIEW"
+  | "PROFITABILITY_VIEW"
+  // 10. AI & Demand Intelligence
+  | "AI_CONFIG_MANAGE"
+  | "FORECAST_VIEW"
+  | "PRICING_RECOMMENDATION_APPROVE"
+  | "RESTOCK_RECOMMENDATION_APPROVE"
+  // 11. System Administration
+  | "AUDIT_LOG_VIEW"
+  | "TAX_RULE_MANAGE"
+  | "SYSTEM_SETTINGS_MANAGE"
+  | "BACKUP_MANAGE"
+  // 12. Personal Account
+  | "PROFILE_MANAGE_OWN"
+  | "NOTIFICATION_VIEW_OWN";
