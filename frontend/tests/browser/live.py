@@ -242,6 +242,39 @@ def run(browser):
         (c, "/intelligence/" + store),
     ]:
         assert page.request.get(BASE + "/api" + path).status == 403, path
+    pdf = c.request.get(BASE + "/api/cashier/invoices/" + sale["id"] + "/pdf")
+    assert pdf.ok and pdf.body().startswith(b"%PDF")
+    csv = m.request.get(BASE + "/api" + mp + "/reports.csv?from=" + day + "&to=" + day)
+    assert csv.ok and "94.50" in csv.text()
+    intel = "/intelligence/" + store
+    for view in (
+        "forecast",
+        "pricing",
+        "restock",
+        "seasonality",
+        "performance",
+        "history",
+    ):
+        assert isinstance(read(m, intel + "/" + view), list)
+
+    def decide(page, suffix, expected):
+        res = page.request.post(
+            BASE + "/api" + intel + "/recommendations" + suffix,
+            data={"reason": "Demo stock review"},
+            headers={"X-XSRF-TOKEN": read(page, "/csrf")["token"]},
+        )
+        assert res.status == expected, (suffix, res.status)
+        if expected == 200:
+            return res.json()
+
+    decide(a, "", 403)
+    recommendation = decide(m, "", 200)[0]
+    assert recommendation["suggested"] == 1
+    suffix = "/" + recommendation["id"] + "/reject"
+    decide(a, suffix, 403)
+    assert decide(m, suffix, 200)["state"] == "REJECTED"
+    assert read(a, intel + "/history")[0]["state"] == "REJECTED"
+    print("Verified PDF, CSV, demand APIs and manager decision history")
     cashier_id = read(c, "/auth/session")["id"]
     params = {
         "userId": cashier_id,

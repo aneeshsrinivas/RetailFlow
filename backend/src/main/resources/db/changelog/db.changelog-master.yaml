@@ -5,3 +5,5 @@ databaseChangeLog:
       file: db/changelog/002-retail.sql
   - include:
       file: db/changelog/003-sale-currency.sql
+  - include:
+      file: db/changelog/004-intelligence.sql

@@ -39,7 +39,10 @@ class RetailFlowTest {
             + "\n"
             + Files.readString(Path.of("src/main/resources/db/changelog/002-retail.sql"))
             + "\n"
-            + Files.readString(Path.of("src/main/resources/db/changelog/003-sale-currency.sql"));
+            + Files.readString(Path.of("src/main/resources/db/changelog/003-sale-currency.sql"))
+            + "\n"
+            + Files.readString(Path.of("src/main/resources/db/changelog/004-intelligence.sql"));
+    String dataset = Files.readString(Path.of("src/test/resources/synthetic-history.sql"));
     tx.executeWithoutResult(
         status -> {
           status.setRollbackOnly();
@@ -181,6 +184,41 @@ class RetailFlowTest {
           var forecast = reports.forecast(m, store).getFirst();
           assertEquals("LINEAR_TREND", forecast.get("model"));
           assertEquals(0, ((Number) forecast.get("next_week")).intValue());
+          jdbc.execute("set local retailflow.synthetic='disposable'");
+          jdbc.execute(dataset);
+          var sim = (UUID) db.one("select id from stores where code='SIM-365'").get("id");
+          assertEquals(
+              10950,
+              ((Number) db.one("select count(*) as n from sales where store_id=?", sim).get("n"))
+                  .intValue());
+          var perf = reports.view(m, sim, "performance");
+          assertEquals(30, perf.size());
+          assertTrue(perf.stream().allMatch(point -> point.get("holdout") != null));
+          System.out.println("Synthetic example: " + perf.getFirst());
+          assertFalse(reports.seasons(a, sim).isEmpty());
+          var rules = new RecommendationController(db, reports, po);
+          assertThrows(ApiProblemException.class, () -> rules.generate(a, sim));
+          var recs = rules.generate(m, sim);
+          assertEquals(30, rules.generate(m, sim).size());
+          var action = new RecommendationController.Decision(vendorId, "Review");
+          for (String kind : List.of("PRICE", "RESTOCK")) {
+            var rec =
+                recs.stream()
+                    .filter(point -> kind.equals(point.get("kind")))
+                    .findFirst()
+                    .orElseThrow();
+            var rid = (UUID) rec.get("id");
+            assertThrows(
+                ApiProblemException.class, () -> rules.decide(a, sim, rid, "approve", action));
+            assertThrows(
+                ApiProblemException.class, () -> rules.decide(m, sim, rid, "apply", action));
+            rules.decide(m, sim, rid, "approve", action);
+            assertEquals("APPLIED", rules.decide(m, sim, rid, "apply", action).get("state"));
+            assertThrows(
+                ApiProblemException.class, () -> rules.decide(m, sim, rid, "apply", action));
+          }
+          assertEquals(1, db.list("select id from purchase_orders where store_id=?", sim).size());
+          assertEquals(30, rules.history(a, sim, 100).size());
           db.update("update organizations set settings=jsonb_build_object('aiEnabled',false)");
           assertThrows(ApiProblemException.class, () -> reports.forecast(m, store));
         });
