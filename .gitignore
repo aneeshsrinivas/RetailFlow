@@ -156,8 +156,7 @@ storageState.json
 !compose.yml
 !pom.xml
 
-# Original Google Stitch design references
-!stitch_retailflow_retail_management_platform/
-!stitch_retailflow_retail_management_platform/**/code.html
-!stitch_retailflow_retail_management_platform/**/screen.png
+# Prevent accidental reintroduction of legacy Google Stitch exports
+/stitch_retailflow_retail_management_platform/
+/stitch_retailflow_retail_management_platform.zip
 
