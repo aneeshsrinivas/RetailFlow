@@ -38,7 +38,8 @@ public class SecurityConfig {
 
   @Bean
   CorsConfigurationSource corsConfigurationSource(
-      @Value("${retailflow.frontend-url:http://localhost:3000}") String frontendUrl) {
+      @Value("${retailflow.frontend-url:http://localhost:3000,http://127.0.0.1:3000}")
+          String frontendUrl) {
     var config = new CorsConfiguration();
     config.setAllowedOrigins(List.of(frontendUrl.split(",")));
     config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
