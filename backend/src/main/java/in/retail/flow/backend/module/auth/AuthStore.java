@@ -43,6 +43,8 @@ public class AuthStore {
         redis.execute(
             (RedisCallback<Boolean>)
                 connection -> {
+                  // Spring Data Redis manages and closes the underlying connection after execute().
+                  @SuppressWarnings("resource")
                   var commands = new DefaultStringRedisConnection(connection);
                   commands.watch(codeKey.getBytes(StandardCharsets.UTF_8));
                   String storedDigest = commands.get(codeKey);
