@@ -13,6 +13,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Handles POS checkout, server-side pricing/tax calculation, idempotent sale retries, and receipt
+ * retrieval for cashiers.
+ */
 @Service
 @RequiredArgsConstructor
 public class BillingService {
@@ -73,6 +77,7 @@ public class BillingService {
     BigDecimal subtotal = BigDecimal.ZERO, discount = BigDecimal.ZERO, tax = BigDecimal.ZERO;
     var lines = new ArrayList<Line>();
     for (var i : items) {
+      // Lock product rows in sorted SKU order to prevent deadlocks under concurrent checkouts.
       var row =
           db.one(
               "select p.name,p.stock,p.price,p.cost,t.rate,coalesce(d.percent,0) as pct from"
