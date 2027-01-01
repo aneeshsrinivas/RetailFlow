@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
+import Intelligence from "./Intelligence";
 import {
   Grid,
   useRead,
@@ -13,39 +13,18 @@ import {
   today,
 } from "./shared";
 import { Button } from "@/components/ui/Button";
-type Forecast = {
-  id: string;
-  name: string;
-  model: string;
-  last_week: number;
-  next_week: number;
-  weekday_demand: number;
-  previous_weekly_mean: number;
-  price: number;
-  pricing_advice: string;
-  stock: number;
-  incoming: number;
-  suggested_units: number;
-};
 export default function Insights({ id }: { id: string }) {
-  const { manager, user, store } = useScope(),
+  const { store, user } = useScope(),
     w = useWrite();
   const [from, setFrom] = useState(month),
-    [to, setTo] = useState(today),
-    [branch, setBranch] = useState("");
-  const ai = id.startsWith("AI"),
-    admin = user?.role === "ADMIN";
-  const branches = useRead<{ id: string; name: string; active: boolean }[]>(
-    admin && ai ? "/admin/stores" : "",
+    [to, setTo] = useState(today);
+  const branches = useRead<{ id: string; name: string; code: string }[]>(
+    id.startsWith("M") ? "/intelligence/stores" : "",
     [],
   );
-  const active = admin
-    ? branch || branches.data.find((r) => r.active)?.id
-    : store;
-  const forecast = useRead<Forecast[]>(
-    ai && active ? "/intelligence/" + active : "",
-    [],
-  );
+  const [chosen, setChosen] = useState("");
+  const branch = branches.data.find((b) => b.id === chosen)?.id || store;
+  const manager = "/manager/" + branch;
   const report = useRead<Report | null>(
     id.startsWith("M") && from && to
       ? manager + "/reports?from=" + from + "&to=" + to
@@ -86,77 +65,29 @@ export default function Insights({ id }: { id: string }) {
         />
       </>
     );
-  if (ai)
-    return (
-      <>
-        {branches.feedback}
-        {forecast.feedback}
-        {admin && (
-          <select
-            aria-label="Store"
-            value={active || ""}
-            onChange={(e) => setBranch(e.target.value)}
-            className={input}
-          >
-            {branches.data
-              .filter((r) => r.active)
-              .map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.name}
-                </option>
-              ))}
-          </select>
-        )}
-        <Grid
-          rows={forecast.data}
-          columns={
-            id === "AI01"
-              ? ["name", "model", "last_week", "next_week"]
-              : id === "AI02"
-                ? [
-                    "name",
-                    "weekday_demand",
-                    "last_week",
-                    "previous_weekly_mean",
-                  ]
-                : id === "AI03"
-                  ? ["name", "price", "pricing_advice"]
-                  : [
-                      "name",
-                      "stock",
-                      "incoming",
-                      "next_week",
-                      "suggested_units",
-                    ]
-          }
-          action={
-            admin
-              ? undefined
-              : (r) => (
-                  <Link
-                    href={
-                      id === "AI04"
-                        ? "/manager/purchase-orders/new?product=" +
-                          r.id +
-                          "&units=" +
-                          r.suggested_units
-                        : "/manager/products/" +
-                          r.id +
-                          (id === "AI03" ? "/edit" : "")
-                    }
-                  >
-                    Review
-                  </Link>
-                )
-          }
-        />
-      </>
-    );
+  if (id.startsWith("AI")) return <Intelligence id={id} />;
   return (
     <>
       {w.feedback}
       {report.feedback}
-      <div className="flex gap-3">
+      {branches.data.length > 1 && (
+        <label>
+          Report store
+          <select
+            aria-label="Report store"
+            className={input}
+            value={branch}
+            onChange={(e) => setChosen(e.target.value)}
+          >
+            {branches.data.map((b) => (
+              <option key={b.id} value={b.id}>
+                {b.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      <div className="flex flex-wrap gap-3">
         <label>
           From
           <input
@@ -175,9 +106,19 @@ export default function Insights({ id }: { id: string }) {
             onChange={(e) => setTo(e.target.value)}
           />
         </label>
+        {report.data && from && to && (
+          <a
+            className="self-end py-2 text-primary text-sm"
+            href={`/api${manager}/reports.csv?from=${from}&to=${to}`}
+            download
+          >
+            Export CSV
+          </a>
+        )}
       </div>
       {id === "M18" && (
         <Entry
+          key={branch}
           label="Record expense"
           busy={w.busy}
           fields={[

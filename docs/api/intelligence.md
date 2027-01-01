@@ -36,3 +36,25 @@ COMMIT;
 ```
 
 This adds the SIM-365 branch to the demo organization, assigns the demo manager and cashier, and inserts 365 days × 30 SKUs across eight categories, including weekend, quarter and promotional variation. A second import conflicts with the unique branch code. Select this branch in admin intelligence or query its UUID through the API. The generated sales affect organization totals. Never load this fixture into a real store. Synthetic validation does not establish accuracy on real customer demand.
+
+## Phase 5C browser demo
+
+The forecast, seasonality, pricing and replenishment pages use the same light workspace. GET `/api/intelligence/stores` lists active stores within the user's authorized scope. Selecting a report or intelligence branch leaves the checkout store unchanged. The active store retains direct links to product details, editing and draft orders.
+
+### Isolated history mode on Windows
+
+Use this only in a private local development environment with the default demo addresses and local Mailpit. Close the previous demo profiles and stop the Next.js and Spring terminals first. The two Compose projects use the same local ports, so run one at a time. From the project root:
+
+```powershell
+docker compose -f .\backend\compose.yaml stop
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\start-demo.ps1 -WithHistory
+```
+
+The switch uses a distinct Compose project, PostgreSQL volume, database named retailflow_history, Redis, Mailpit and Chrome profile directory. It installs psycopg in the demo virtual environment. After normal email onboarding it loads the synthetic fixture once, validates the counts and opens the manager and admin forecast views. The fixture includes 10,950 simulated sales. The starter store remains available for regular checkout in that environment. Never use this demo for real operations.
+
+1. Select SIM-365 and a product. Compare the weekly estimates and validation metrics. Expand Monthly totals under Seasonal Demand.
+2. As manager choose Generate daily recommendations. Open Pricing Recommendations or Restock Intelligence, then Review a pending proposal. Approve first, then review the approved row again and confirm the new price or select a supplier and send an order. Rejection requires a reason. Decisions are persistent. A second generation on the same database day preserves them.
+3. As administrator refresh the history to inspect decisions. Use Export annual CSV. For custom dates choose the report store and dates on the manager Sales Analytics page. Download PDF is on the cashier receipt.
+4. To return to the normal project close demo windows and stop the server terminals. Run `docker compose -p retailflow-history -f .\backend\compose.yaml stop`, then launch the usual script without -WithHistory. Both volumes persist.
+
+For a full automated run, use an empty dedicated retailflow_history database on loopback, not the already populated demo. Follow the live browser setup with psycopg installed, RF_HISTORY_TEST=1, RF_HISTORY_PORT set to its port and POSTGRES_PASSWORD matching the local retailflow database user. The test performs the normal four-role workflow, loads the fixture twice to check idempotency and exercises the history views and exports. Do not run it on a database with existing business data.

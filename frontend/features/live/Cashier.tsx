@@ -164,7 +164,16 @@ export default function Cashier({ id }: { id: string }) {
               View receipt
             </Link>
           ) : (
-            <Button onClick={() => window.print()}>Print receipt</Button>
+            <>
+              <Button onClick={() => window.print()}>Print receipt</Button>{" "}
+              <a
+                className="text-primary"
+                href={`/api/cashier/invoices/${invoice.data.sale.id}/pdf`}
+                download
+              >
+                Download PDF
+              </a>
+            </>
           )}{" "}
           <Link className="text-primary" href="/cashier/pos">
             New sale

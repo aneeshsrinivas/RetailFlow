@@ -1,3 +1,4 @@
+param([switch]$WithHistory)
 # Local demo only. Creates the missing @retailflow.test accounts via the live API.
 $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path $PSScriptRoot)
@@ -42,6 +43,28 @@ if (!(Test-RetailDocker)) {
     Start-Process "$env:ProgramFiles\Docker\Docker\Docker Desktop.exe"
     for ($i=0; $i -lt 60 -and !(Test-RetailDocker); $i++) { Start-Sleep 3 }
     if (!(Test-RetailDocker)) { throw 'Docker Desktop did not start.' }
+}
+if ($WithHistory) {
+    if (Get-NetTCPConnection -LocalPort 8080,3000 -State Listen -ErrorAction SilentlyContinue) {
+        throw 'Stop existing RetailFlow frontend and backend before switching to the history demo.'
+    }
+    & $python -m pip install 'psycopg[binary]>=3.2,<4'
+    if ($LASTEXITCODE) { throw 'Could not install the demo database client.' }
+    $env:COMPOSE_PROJECT_NAME='retailflow-history'
+    $env:POSTGRES_DB='retailflow_history'
+    $env:POSTGRES_USER='retailflow'
+    $env:POSTGRES_USERNAME='retailflow'
+    $env:POSTGRES_PASSWORD='retailflow_local'
+    $env:POSTGRES_URL='jdbc:postgresql://127.0.0.1:5432/retailflow_history'
+    $env:SPRING_DATASOURCE_URL=$env:POSTGRES_URL
+    $env:RETAILFLOW_ADMIN_EMAIL='admin@retailflow.test'
+    $env:RETAILFLOW_REDIS_URL='redis://127.0.0.1:6379'
+    $env:RF_DEMO_HISTORY='1'
+    Push-Location backend
+    try {
+        docker compose -p retailflow-history up -d --wait
+        if ($LASTEXITCODE) { throw 'History services unavailable. Stop the normal Compose stack first.' }
+    } finally { Pop-Location }
 }
 if (!(Get-NetTCPConnection -LocalPort 8080 -State Listen -ErrorAction SilentlyContinue)) {
     Start-Process powershell.exe -WorkingDirectory $PWD.Path -ArgumentList '-NoProfile -NoExit -ExecutionPolicy Bypass -File .\backend\start-local.ps1'

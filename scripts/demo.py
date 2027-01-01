@@ -9,6 +9,9 @@ from playwright.sync_api import sync_playwright
 BASE = "http://localhost:3000"
 MAIL = "http://localhost:8026"
 ROOT = Path(os.environ["LOCALAPPDATA"]) / "RetailFlow" / "ChromeProfiles"
+history_demo = os.getenv("RF_DEMO_HISTORY") == "1"
+if history_demo:
+    ROOT = ROOT / "History"
 roles = ["admin", "manager", "cashier", "supplier"]
 
 
@@ -190,6 +193,14 @@ def start(pw, test=False):
         page.wait_for_selector("h1")
         page.bring_to_front()
         print("Ready:", role, flush=True)
+    if history_demo:
+        from history_demo import populate
+
+        branch = populate()
+        if not any(r["id"] == branch for r in api(admin, "intelligence/stores")):
+            raise RuntimeError(
+                "The active backend is not connected to the demo database."
+            )
     for role, page in pages.items():
         page.reload()
         page.wait_for_selector("h1")
@@ -198,6 +209,10 @@ def start(pw, test=False):
             or api(page.context, "auth/session")["role"] != role.upper()
         ):
             raise RuntimeError("Session mismatch: " + role)
+    if history_demo:
+        for role in ("manager", "admin"):
+            pages[role].goto(BASE + "/intelligence/forecasting")
+            pages[role].get_by_text("Compare models").wait_for()
     return contexts
 
 

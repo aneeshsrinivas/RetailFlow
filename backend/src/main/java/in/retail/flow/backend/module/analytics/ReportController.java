@@ -38,6 +38,19 @@ public class ReportController {
     db.audit(a, "EXPENSE_RECORDED", store);
   }
 
+  @GetMapping("/intelligence/stores")
+  public List<Map<String, Object>> stores(Principal p) {
+    var a = db.actor(p);
+    allow(a.role() == ADMIN || a.role() == MANAGER);
+    return db.list(
+        "select id,name,code from stores s where organization_id=? and active and (? or"
+            + " exists(select 1 from store_assignments m where m.store_id=s.id and m.account_id=?"
+            + " and m.active)) order by code",
+        a.org(),
+        a.role() == ADMIN,
+        a.id());
+  }
+
   @GetMapping({"/manager/{store}/reports", "/admin/{store}/reports"})
   public Map<String, Object> report(
       Principal p,

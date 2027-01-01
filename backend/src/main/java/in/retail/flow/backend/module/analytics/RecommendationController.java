@@ -29,8 +29,8 @@ public class RecommendationController {
     reports.checkEnabled(p, store);
     require(limit > 0 && limit <= 1000, "Choose a limit between 1 and 1000");
     return db.list(
-        "select h.*,p.name from demand_history h join products p on p.id=h.product_id where"
-            + " h.store_id=? order by created_at desc,h.id limit ?",
+        "select h.*,p.name,p.cost,h.as_of=current_date as fresh from demand_history h join products"
+            + " p on p.id=h.product_id where h.store_id=? order by created_at desc,h.id limit ?",
         store,
         limit);
   }

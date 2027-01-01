@@ -1,6 +1,6 @@
 """Exercise four real sessions against a disposable local RetailFlow instance.
 
-No route interception, direct database writes or fixed OTPs. Run only on a fresh
+Uses real APIs and emailed codes. Optional history testing seeds synthetic sales. Run only on a fresh
 local test database and private Mailpit. See backend/README.md for setup.
 """
 
@@ -109,12 +109,94 @@ def form(page, **fields):
             el.fill(value)
 
 
+def verify_history(a, m, s, c, supplier, sale):
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
+    from history_demo import populate
+
+    port = int(os.environ.get("RF_HISTORY_PORT", "5432"))
+    branch = populate(port)
+    assert populate(port) == branch
+    base = "/intelligence/" + branch
+    for page in (a, m):
+        visit(page, "/intelligence/forecasting")
+        expect(page.get_by_label("Store", exact=True)).to_have_value(
+            branch, timeout=20000
+        )
+        page.get_by_text("Compare models").click()
+        expect(page.get_by_text("autoregression", exact=True).first).to_be_visible()
+        expect(page.get_by_text(re.compile("Last 4 weeks · MAE"))).to_be_visible()
+        assert len(read(page, base + "/performance")) == 30
+    expect(button(a, "Generate daily recommendations")).to_have_count(0)
+    with a.expect_download() as download:
+        a.get_by_text("Export annual CSV").click()
+    assert len(download.value.path().read_text().splitlines()) >= 365
+    visit(m, "/intelligence/seasonal-demand")
+    m.get_by_text("Monthly totals").click()
+    expect(m.get_by_text("Mon", exact=True)).to_be_visible()
+    visit(m, "/intelligence/pricing")
+    response = send(
+        m, button(m, "Generate daily recommendations"), base + "/recommendations"
+    )
+    records = response.json()
+    assert len(records) == 30
+
+    def choose(kind, action, index=0):
+        r = [x for x in records if x["kind"] == kind][index]
+        name = next(x["name"] for x in read(m, base + "/history") if x["id"] == r["id"])
+        row = m.locator("#review-top tr").filter(has=m.get_by_text(name, exact=True))
+        button(row, "Review").click()
+        path = base + "/recommendations/" + r["id"] + "/"
+        if action == "reject":
+            m.get_by_placeholder("Reason required for rejection").fill("Demo review")
+            send(m, button(m, "Reject"), path + "reject")
+            expect(row).to_contain_text("rejected", timeout=15000)
+            return
+        send(m, button(m, "Approve"), path + "approve")
+        expect(row).to_contain_text("approved", timeout=15000)
+        expect(button(m, "Reject")).to_have_count(0, timeout=15000)
+        button(row, "Review").click()
+        if kind == "RESTOCK":
+            m.get_by_label("Supplier", exact=True).select_option(supplier)
+        result = send(
+            m,
+            button(m, "Apply price" if kind == "PRICE" else "Send purchase order"),
+            path + "apply",
+        ).json()
+        expect(row).to_contain_text("applied", timeout=15000)
+        return result
+
+    choose("PRICE", "apply")
+    visit(m, "/intelligence/restocking")
+    choose("RESTOCK", "reject", 1)
+    result = choose("RESTOCK", "apply")
+    assert any(o["id"] == result["order_id"] for o in read(s, "/supplier/orders"))
+    visit(a, "/intelligence/restocking")
+    expect(a.get_by_text(result["order_id"], exact=True)).to_be_visible(timeout=15000)
+    expect(button(a, "Review")).to_have_count(0)
+    visit(c, "/cashier/invoices/" + sale["id"])
+    with c.expect_download() as pdf:
+        c.get_by_text("Download PDF").click()
+    assert pdf.value.path().read_bytes().startswith(b"%PDF")
+    visit(m, "/manager/analytics")
+    with m.expect_download() as csv:
+        m.get_by_text("Export CSV").click()
+    assert "94.50" in csv.value.path().read_text()
+    print(
+        "PASS history import, product evaluation, seasonality, pricing, orders, rejection, exports and admin oversight"
+    )
+
+
 def run(browser):
     contexts = [browser.new_context() for _ in range(4)]
     a, m, s, c = [ctx.new_page() for ctx in contexts]
     for page in (a, m, s, c):
         page.set_default_timeout(45000)
-        page.on("dialog", lambda d: d.accept("Confirmed"))
+        page.on(
+            "dialog",
+            lambda d: d.accept("Confirmed") if d.type == "prompt" else d.accept(),
+        )
         page.on("pageerror", lambda e: print("Page error", str(e)[:120]))
     login(a, admin_email, "admin")
     if read(a, "/admin/stores") or len(read(a, "/admin/users")) != 1:
@@ -311,6 +393,8 @@ def run(browser):
             assert "Module View Ready" not in page.locator("body").inner_text()
             runs += 1
         print("Checked workspace", role, runs, flush=True)
+    if os.environ.get("RF_HISTORY_TEST") == "1":
+        verify_history(a, m, s, c, supplier, sale)
     visit(a, "/admin/users/" + cashier_id)
     send(
         a,
