@@ -266,6 +266,13 @@ def run(browser):
     cp = "/cashier/" + store
     product = submit(m, mp + "/products").json()["id"]
     m.wait_for_url(BASE + "/manager/products")
+    visit(m, "/manager/suppliers/" + supplier)
+    original_profile = read(s, "/supplier/profile")
+    form(m, name="Dispatch desk", phone="7890123456")
+    send(m, button(m, "Save branch contact"), mp + "/contacts/" + supplier, "PUT")
+    assert read(m, mp + "/contacts")[0]["contact_name"] == "Dispatch desk"
+    assert s.request.get(BASE + "/api" + mp + "/contacts").status == 403
+    assert read(s, "/supplier/profile") == original_profile
     visit(m, "/manager/purchase-orders/new")
     form(m, supplierId=supplier, productId=product, quantity="5", unitCost="40")
     order = submit(m, mp + "/orders").json()["id"]
@@ -278,6 +285,9 @@ def run(browser):
     form(m, productId=product, accepted="5", damaged="0")
     submit(m, mp + "/orders/" + order + "/receive")
     assert read(m, mp + "/products")[0]["stock"] == 5
+    visit(s, "/supplier/deliveries")
+    button(s, "Supply history").click()
+    expect(s.get_by_text(order, exact=True)).to_be_visible()
     visit(m, "/manager/promotions")
     form(m, product=product, percent="10", starts="2025-01-01", ends="2035-01-01")
     send(m, button(m, "Save offer"), mp + "/products/" + product + "/promotion", "PUT")
@@ -288,6 +298,7 @@ def run(browser):
         search.fill("123456789")
         search.press("Enter")
     expect(c.get_by_text("₹94.50", exact=True)).to_be_visible(timeout=15000)
+    expect(c.get_by_text("Low stock · 3 left after sale")).to_be_visible()
     button(c, "Proceed to Checkout").click()
     form(c, payment="CASH")
     result = submit(c, cp + "/sales")
@@ -393,6 +404,16 @@ def run(browser):
             assert "Module View Ready" not in page.locator("body").inner_text()
             runs += 1
         print("Checked workspace", role, runs, flush=True)
+    visit(a, "/admin")
+    with a.expect_download() as download:
+        button(a, "Export branches CSV").click()
+    csv = download.value.path().read_text()
+    assert store in csv and '"90"' in csv.replace("90.00", "90")
+    visit(m, "/manager/analytics")
+    expect(m.get_by_text("Average", exact=True)).to_be_visible()
+    print(
+        "PASS branch contacts, stock warning, supply history, movement and organization report"
+    )
     if os.environ.get("RF_HISTORY_TEST") == "1":
         verify_history(a, m, s, c, supplier, sale)
     visit(a, "/admin/users/" + cashier_id)
@@ -411,7 +432,19 @@ def run(browser):
     )
     assert c.request.get(BASE + "/api/auth/session").status == 401
     login(c, "cashier@retailflow.test", "cashier")
-    for page in (a, m, s, c):
+    for page in (m, s, c, a):
+        if page == a:
+            visit(a, "/admin/users/" + cashier_id)
+            send(
+                a,
+                button(a, "Deactivate account"),
+                "/admin/users/" + cashier_id + "/status",
+                "PATCH",
+            )
+            assert any(
+                u["id"] == cashier_id and u["status"] == "DEACTIVATED"
+                for u in read(a, "/admin/users")
+            )
         send(page, page.get_by_text("Logout", exact=True).first, "/auth/sign-out")
         assert page.request.get(BASE + "/api/auth/session").status == 401
     print(

@@ -161,6 +161,33 @@ export default function UserDetailsPage() {
                   Restore Account
                 </Button>
               ))}
+            {user.role !== "ADMIN" &&
+              ["ACTIVE", "SUSPENDED"].includes(effectiveStatus) && (
+                <Button
+                  variant="danger"
+                  size="sm"
+                  disabled={w.busy}
+                  onClick={() => {
+                    if (
+                      confirm(
+                        "Permanently deactivate " +
+                          user.email +
+                          "? Sign-in will be blocked. Sales and audit records will be retained.",
+                      )
+                    )
+                      w.send(
+                        "/admin/users/" + user.id + "/status",
+                        {
+                          status: "DEACTIVATED",
+                          reason: "Administrator removed access",
+                        },
+                        "PATCH",
+                      );
+                  }}
+                >
+                  Deactivate account
+                </Button>
+              )}
             {["CASHIER", "MANAGER"].includes(user.role) &&
               user.status === "ACTIVE" && (
                 <Entry

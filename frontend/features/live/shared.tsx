@@ -27,6 +27,7 @@ export type ProductRow = {
   discount_percent: number;
 };
 export type Order = {
+  updated_at: string;
   id: string;
   supplier: string;
   name: string;
@@ -57,7 +58,12 @@ export type Sale = {
 };
 export type Sales = {
   transactions: Sale[];
-  summary: { currency?: string | null; payment: string; transactions: number; total: number }[];
+  summary: {
+    currency?: string | null;
+    payment: string;
+    transactions: number;
+    total: number;
+  }[];
 };
 export type Report = {
   daily: {
@@ -104,7 +110,13 @@ export function useRead<T>(path: string, initial: T) {
   ) : q.isLoading ? (
     <p>Loading…</p>
   ) : null;
-  return { data: q.data ?? initial, feedback, refresh: q.refetch, fetching: q.isFetching, ready: q.isSuccess };
+  return {
+    data: q.data ?? initial,
+    feedback,
+    refresh: q.refetch,
+    fetching: q.isFetching,
+    ready: q.isSuccess,
+  };
 }
 export function useWrite() {
   const client = useQueryClient();
@@ -144,7 +156,20 @@ export function useWrite() {
     },
   };
 }
-const moneyColumns = new Set(["price","cost","subtotal","discount","tax","total","collected","revenue","gross_profit","operating_profit","cogs","expenses"]);
+const moneyColumns = new Set([
+  "price",
+  "cost",
+  "subtotal",
+  "discount",
+  "tax",
+  "total",
+  "collected",
+  "revenue",
+  "gross_profit",
+  "operating_profit",
+  "cogs",
+  "expenses",
+]);
 
 export function Grid<T extends object>({
   currency,
@@ -163,7 +188,10 @@ export function Grid<T extends object>({
     const code = "currency" in row ? row.currency : currency;
     if (moneyColumns.has(column) && typeof value === "number") {
       if (code === null) return value.toFixed(2);
-      return formatCurrency(value, typeof code === "string" ? code : user?.currency);
+      return formatCurrency(
+        value,
+        typeof code === "string" ? code : user?.currency,
+      );
     }
     return String(value ?? "—");
   }
@@ -185,7 +213,7 @@ export function Grid<T extends object>({
             <tr key={i} className="border-t border-outline-subtle">
               {columns.map((c) => (
                 <td key={c} className="p-4 tabular-nums">
-                  {display(r,c)}
+                  {display(r, c)}
                 </td>
               ))}
               {action && (

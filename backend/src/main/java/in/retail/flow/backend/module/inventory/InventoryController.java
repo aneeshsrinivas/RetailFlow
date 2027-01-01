@@ -44,10 +44,11 @@ public class InventoryController {
       @RequestParam(defaultValue = "") String q,
       @RequestParam(defaultValue = "false") boolean low) {
     var a = db.scoped(p, store, MANAGER, CASHIER);
-    String extra = a.role() == MANAGER ? ",p.cost,p.tax_id,p.reorder_level" : "";
+    String extra = a.role() == MANAGER ? ",p.cost,p.tax_id" : "";
     return db.list(
-        "select p.id,p.name,p.sku,p.barcode,p.category,p.price,p.stock,p.stock<=p.reorder_level as"
-            + " low_stock,t.rate,coalesce(d.percent,0) as discount_percent"
+        "select"
+            + " p.id,p.name,p.sku,p.barcode,p.category,p.price,p.stock,p.reorder_level,p.stock<=p.reorder_level"
+            + " as low_stock,t.rate,coalesce(d.percent,0) as discount_percent"
             + extra
             + " from products p join tax_rules t on p.tax_id=t.id left join promotions d on"
             + " p.id=d.product_id and current_date between d.starts and d.ends where p.store_id=?"
@@ -165,6 +166,43 @@ public class InventoryController {
         r.starts(),
         r.ends());
     db.audit(a, "PROMOTION_SET", id);
+  }
+
+  public record BranchContact(
+      @NotBlank @Size(max = 100) String name,
+      @NotBlank @Size(max = 40) @Pattern(regexp = "[+0-9() .-]*[0-9][+0-9() .-]*") String phone) {}
+
+  @GetMapping("/manager/{store}/contacts")
+  public List<Map<String, Object>> contacts(Principal p, @PathVariable UUID store) {
+    var a = db.scoped(p, store, MANAGER);
+    return db.list(
+        "select c.supplier_id,c.contact_name,c.phone from branch_contacts c join accounts a"
+            + " on a.id=c.supplier_id where c.store_id=? and a.organization_id=?"
+            + " and a.role='SUPPLIER' and a.status='ACTIVE'",
+        store,
+        a.org());
+  }
+
+  @PutMapping("/manager/{store}/contacts/{id}")
+  @Transactional
+  public void contact(
+      Principal p,
+      @PathVariable UUID store,
+      @PathVariable UUID id,
+      @Valid @RequestBody BranchContact r) {
+    var a = db.scoped(p, store, MANAGER);
+    db.one(
+        "insert into branch_contacts(store_id,supplier_id,contact_name,phone)"
+            + " select ?,id,?,? from accounts where id=? and organization_id=?"
+            + " and role='SUPPLIER' and status='ACTIVE' on conflict(store_id,supplier_id)"
+            + " do update set contact_name=excluded.contact_name,phone=excluded.phone"
+            + " returning supplier_id",
+        store,
+        r.name().trim(),
+        r.phone().trim(),
+        id,
+        a.org());
+    db.audit(a, "BRANCH_CONTACT_UPDATED", store + "/" + id);
   }
 
   @GetMapping("/manager/suppliers")

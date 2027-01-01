@@ -31,6 +31,11 @@ export default function Insights({ id }: { id: string }) {
       : "",
     null,
   );
+  const products = report.data?.products ?? [];
+  const selling = products.filter((p) => p.units > 0);
+  const average =
+    selling.reduce((total, p) => total + Number(p.units), 0) /
+    Math.max(1, selling.length);
   const notifications = useRead<
     { id: string; created_at: string; message: string; read_at: string }[]
   >(id === "G01" ? "/notifications" : "", []);
@@ -147,9 +152,22 @@ export default function Insights({ id }: { id: string }) {
             rows={report.data.daily}
             columns={["day", "sales", "revenue", "tax", "collected"]}
           />
+          <p className="text-sm text-ink-secondary">
+            Top sellers first. Fast and slow compare units sold with the average
+            among selling products ({average.toFixed(1)}) for this period.
+          </p>
           <Grid
-            rows={report.data.products}
-            columns={["name", "units", "gross_profit"]}
+            rows={products.map((p) => ({
+              ...p,
+              movement: !Number(p.units)
+                ? "No sales"
+                : p.units > average
+                  ? "Fast"
+                  : p.units < average
+                    ? "Slow"
+                    : "Average",
+            }))}
+            columns={["name", "units", "movement", "gross_profit"]}
           />
         </>
       )}

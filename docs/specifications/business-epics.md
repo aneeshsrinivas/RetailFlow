@@ -22,7 +22,7 @@
 ## System Administrator (6 Epics)
 1. **User Management** (`/admin/users`, `/admin/users/invite`, `/admin/supplier-approvals`)
 2. **System Monitoring** (`/admin/audit-logs`)
-3. **Data Management and Security** (`/admin/roles`, `/admin/settings`)
+3. **Data Management and Security** (`/admin/settings`, `backend/backup.ps1`)
 4. **Reporting and Analytics** (`/admin`, `/admin/stores`)
 5. **Tax and Configuration Management** (`/admin/settings`)
 6. **AI-Based Sales Prediction and Recommendation** (`/intelligence/*` — organization oversight & AI config)

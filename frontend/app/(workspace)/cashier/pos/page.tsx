@@ -12,7 +12,6 @@ import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 
-
 export default function PointOfSalePage() {
   const [search, setSearch] = useState("");
   const { items, addItem, updateQuantity, removeItem, clearCart, getTotals } =
@@ -29,7 +28,7 @@ export default function PointOfSalePage() {
         supplierId: "",
         taxRate: p.rate,
         discountPercent: p.discount_percent,
-        reorderPoint: 0,
+        reorderPoint: p.reorder_level,
         status: p.low_stock ? "LOW_STOCK" : "IN_STOCK",
       }));
   const filtered = catalog.filter(
@@ -168,6 +167,14 @@ export default function PointOfSalePage() {
                   </p>
                   <p className="tabular-nums text-xs text-ink-muted">
                     {formatCurrency(item.product.price)} each
+                    {item.product.stock - item.quantity <=
+                      item.product.reorderPoint && (
+                      <span className="block text-amber-800">
+                        Low stock ·{" "}
+                        {Math.max(0, item.product.stock - item.quantity)} left
+                        after sale
+                      </span>
+                    )}
                   </p>
                 </div>
                 <div className="flex items-center gap-1.5">

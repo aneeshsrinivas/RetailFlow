@@ -9,6 +9,7 @@ import {
 } from "@/features/live/shared";
 import { useUsers, useBranches, useLogs } from "@/features/live/admin";
 
+import { useState } from "react";
 import Link from "next/link";
 import { Card, MetricCard } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
@@ -20,10 +21,46 @@ export default function AdminDashboardPage() {
   const users = useUsers(),
     branches = useBranches(),
     logs = useLogs();
-  const summary = useRead<{ id: string; revenue: number }[]>(
-    "/admin/reports?from=" + month() + "&to=" + today(),
-    [],
-  );
+  const [from, setFrom] = useState(month),
+    [to, setTo] = useState(today);
+  const valid = !!from && !!to && from <= to;
+  const summary = useRead<
+    { id: string; name: string; sales: number; revenue: number }[]
+  >(valid ? "/admin/reports?from=" + from + "&to=" + to : "", []);
+  function exportBranches() {
+    const rows = [
+      ["From", "To", "Store ID", "Branch", "Transactions", "Revenue"],
+      ...summary.data.map((b) => [
+        from,
+        to,
+        b.id,
+        b.name,
+        String(b.sales),
+        String(b.revenue),
+      ]),
+    ];
+    const csv = rows
+      .map((row) =>
+        row
+          .map(
+            (v) =>
+              '"' +
+              (/^[\s]*[=+@-]/.test(v) ? "'" : "") +
+              v.replaceAll('"', '""') +
+              '"',
+          )
+          .join(","),
+      )
+      .join("\r\n");
+    const url = URL.createObjectURL(
+      new Blob([csv], { type: "text/csv;charset=utf-8" }),
+    );
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "branch-performance-" + from + "-" + to + ".csv";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
   const BRANCHES = branches.data.map((b) => ({
     ...b,
     status: b.active ? "ACTIVE" : "INACTIVE",
@@ -34,7 +71,8 @@ export default function AdminDashboardPage() {
         )
         .map((u) => u.fullName)
         .join(", ") || "Unassigned",
-    revenue: summary.data.find((r) => r.id === b.id)?.revenue ?? 0,
+    revenue: summary.data.find((r) => r.id === b.id)?.revenue ?? "—",
+    sales: summary.data.find((r) => r.id === b.id)?.sales ?? "—",
   }));
   const AUDIT_EVENTS = logs.data.slice(0, 6);
 
@@ -118,6 +156,34 @@ export default function AdminDashboardPage() {
               Manage branches →
             </Link>
           </div>
+          <div className="flex flex-wrap items-center gap-3 p-4 text-sm">
+            <label>
+              From{" "}
+              <input
+                type="date"
+                value={from}
+                onChange={(e) => setFrom(e.target.value)}
+              />
+            </label>
+            <label>
+              To{" "}
+              <input
+                type="date"
+                value={to}
+                onChange={(e) => setTo(e.target.value)}
+              />
+            </label>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={!valid || !summary.ready || !summary.data.length}
+              onClick={exportBranches}
+            >
+              Export branches CSV
+            </Button>
+            {!valid && <span role="alert">Choose a valid date range.</span>}
+            {summary.feedback}
+          </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="bg-surface-variant text-xs font-medium text-ink-muted">
@@ -126,7 +192,8 @@ export default function AdminDashboardPage() {
                   <th className="px-5 py-3">Manager</th>
                   <th className="px-5 py-3">Terminals</th>
                   <th className="px-5 py-3">Status</th>
-                  <th className="px-5 py-3 text-right">Monthly Revenue</th>
+                  <th className="px-5 py-3">Sales</th>
+                  <th className="px-5 py-3 text-right">Revenue</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-outline-subtle">
@@ -145,6 +212,7 @@ export default function AdminDashboardPage() {
                     <td className="px-5 py-3">
                       <Badge variant="success">{b.status}</Badge>
                     </td>
+                    <td className="px-5 py-3">{b.sales}</td>
                     <td className="px-5 py-3 text-right font-medium tabular-nums text-ink">
                       {b.revenue}
                     </td>

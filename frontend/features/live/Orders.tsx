@@ -53,9 +53,16 @@ function Content({ id }: { id: string }) {
         : "",
     [],
   );
+  const contacts = useRead<
+    { supplier_id: string; contact_name: string; phone: string }[]
+  >(id === "M11" ? manager + "/contacts" : "", []);
+  const contact = contacts.data.find((r) => r.supplier_id === supplierId);
+  const [history, setHistory] = useState(false);
   const [receipt, setReceipt] = useState(() => crypto.randomUUID());
   const orders = list.data.filter(
     (o) =>
+      (id !== "S04" ||
+        ["RECEIVED", "REJECTED"].includes(o.state) === history) &&
       (!orderId || o.id === orderId) &&
       (!supplierId || o.supplier === supplierId),
   );
@@ -78,6 +85,46 @@ function Content({ id }: { id: string }) {
       {products.feedback}
       {profile.feedback}
       {offers.feedback}
+      {id === "S04" && (
+        <div className="flex gap-2">
+          <Button
+            variant={history ? "outline" : "primary"}
+            onClick={() => setHistory(false)}
+          >
+            Active deliveries
+          </Button>
+          <Button
+            variant={history ? "primary" : "outline"}
+            onClick={() => setHistory(true)}
+          >
+            Supply history
+          </Button>
+        </div>
+      )}
+      {id === "S04" && !orders.length && !list.feedback && (
+        <p>
+          {history
+            ? "No completed or rejected orders yet."
+            : "No deliveries in progress."}
+        </p>
+      )}
+      {contacts.feedback}
+      {id === "M11" &&
+        vendors.data.some((v) => v.id === supplierId) &&
+        !contacts.feedback && (
+          <Entry
+            key={JSON.stringify(contact)}
+            label="Save branch contact"
+            fields={[
+              ["name", "Local supplier contact", "text", contact?.contact_name],
+              ["phone", "Contact phone", "text", contact?.phone],
+            ]}
+            busy={w.busy}
+            submit={(v) =>
+              w.send(manager + "/contacts/" + supplierId, v, "PUT")
+            }
+          />
+        )}
       {["M10", "M11"].includes(id) && (
         <Grid
           rows={vendors.data.filter((r) => !supplierId || r.id === supplierId)}
@@ -218,6 +265,7 @@ function Content({ id }: { id: string }) {
             "state",
             "quantity",
             "received",
+            ...(id === "S04" ? ["updated_at" as const] : []),
             "price",
             "note",
           ]}
