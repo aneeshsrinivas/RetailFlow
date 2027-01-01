@@ -1,5 +1,7 @@
 node_modules/
 .next/
+.open-next/
+.wrangler/
 out/
 dist/
 .env
@@ -21,6 +23,8 @@ node_modules/
 
 # Next.js
 .next/
+.open-next/
+.wrangler/
 out/
 .vercel/
 
