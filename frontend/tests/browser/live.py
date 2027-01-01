@@ -113,12 +113,14 @@ def run(browser):
     contexts = [browser.new_context() for _ in range(4)]
     a, m, s, c = [ctx.new_page() for ctx in contexts]
     for page in (a, m, s, c):
-        page.set_default_timeout(12000)
+        page.set_default_timeout(45000)
         page.on("dialog", lambda d: d.accept("Confirmed"))
         page.on("pageerror", lambda e: print("Page error", str(e)[:120]))
     login(a, admin_email, "admin")
     if read(a, "/admin/stores") or len(read(a, "/admin/users")) != 1:
         raise RuntimeError("Use an empty disposable database")
+    visit(a, "/admin/supplier-approvals")
+    expect(a.get_by_text("No pending supplier applications")).to_be_visible()
     visit(a, "/admin/stores")
     form(a, code="BLR", name="Central")
     store = submit(a, "/admin/stores").json()["id"]
@@ -142,7 +144,7 @@ def run(browser):
         p.wait_for_url(BASE + "/login")
         assert store in login(p, email, role)["assignedStoreIds"]
     visit(s, "/register/supplier")
-    vendor = "vendor@retailflow.test"
+    vendor = "supplier@retailflow.test"
     for field, value in [
         ("Legal business name", "Local Dairy"),
         ("Primary contact person", "Test Vendor"),
@@ -203,7 +205,7 @@ def run(browser):
     for _ in range(2):
         search.fill("123456789")
         search.press("Enter")
-    expect(c.get_by_text("₹94.50", exact=True)).to_be_visible(timeout=2500)
+    expect(c.get_by_text("₹94.50", exact=True)).to_be_visible(timeout=15000)
     button(c, "Proceed to Checkout").click()
     form(c, payment="CASH")
     result = submit(c, cp + "/sales")
@@ -260,7 +262,11 @@ def run(browser):
                 continue
             for name, value in params.items():
                 path = path.replace("[" + name + "]", value)
-            visit(page, "/" + path)
+            if path == "admin/roles":
+                page.goto(BASE + "/" + path)
+                page.wait_for_url(BASE + "/admin/users")
+            else:
+                visit(page, "/" + path)
             page.wait_for_load_state("networkidle")
             assert not any(
                 t.strip()

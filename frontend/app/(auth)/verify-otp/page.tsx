@@ -39,7 +39,7 @@ function OtpVerificationForm() {
       await requestOtp(email);
       setCode("");
       setCooldown(60);
-      setNotice("Check your inbox for the new code.");
+      setNotice("If your account is active, check for a new code.");
     } catch {
       setError("Could not send a new code. Try again later.");
     } finally {
@@ -65,7 +65,7 @@ function OtpVerificationForm() {
   return (
     <AuthShell
       title="Check your email"
-      subtitle={`We sent a 6-digit verification code to ${email}.`}
+      subtitle={`If ${email} belongs to an active account, check your inbox for a six-digit code.`}
       illustration="/illustrations/auth/otp-verification.png"
       illustrationAlt="OTP Verification"
     >
@@ -123,6 +123,16 @@ function OtpVerificationForm() {
           </Link>
         </div>
       </form>
+      <p className="mt-4 text-sm text-ink-secondary">
+        No code? Staff must accept their invitation first. Suppliers must verify
+        their email and receive approval.{" "}
+        <Link
+          href="/register/supplier"
+          className="text-primary hover:underline"
+        >
+          Register as a supplier
+        </Link>
+      </p>
     </AuthShell>
   );
 }

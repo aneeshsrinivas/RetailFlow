@@ -208,12 +208,6 @@ export default function UserDetailsPage() {
                 Inherited from the predefined {ROLE_LABELS[user.role]} role.
               </p>
             </div>
-            <Link
-              href="/admin/roles"
-              className="text-xs font-medium text-primary hover:underline"
-            >
-              View full matrix →
-            </Link>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {readablePermissions.map((perm) => (

@@ -159,7 +159,7 @@ with sync_playwright() as pw:
                 page.wait_for_selector("h1")
                 page.wait_for_timeout(180)
                 body = page.locator("body").inner_text()
-                assert page.url.endswith("/" + path) and not any(
+                assert page.url.endswith("/admin/users" if path == "admin/roles" else "/" + path) and not any(
                     t in body
                     for t in [
                         "Module View Ready",

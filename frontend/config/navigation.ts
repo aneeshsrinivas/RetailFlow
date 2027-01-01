@@ -27,7 +27,6 @@ export const WORKSPACE_NAV_GROUPS: NavGroupConfig[] = [
       { label: "Dashboard", href: "/admin", icon: "dashboard", allowedRoles: ["ADMIN"] },
       { label: "User Management", href: "/admin/users", icon: "group", allowedRoles: ["ADMIN"], requiredPermissions: ["USER_VIEW"] },
       { label: "Invitations", href: "/admin/users/invite", icon: "person_add", allowedRoles: ["ADMIN"], requiredPermissions: ["USER_INVITE_MANAGER"] },
-      { label: "Roles & Permissions", href: "/admin/roles", icon: "security", allowedRoles: ["ADMIN"], requiredPermissions: ["USER_CHANGE_ROLE"] },
       { label: "Supplier Approvals", href: "/admin/supplier-approvals", icon: "fact_check", allowedRoles: ["ADMIN"], requiredPermissions: ["SUPPLIER_APPROVE"] },
     ],
   },

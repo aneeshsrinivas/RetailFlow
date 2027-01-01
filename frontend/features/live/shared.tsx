@@ -104,7 +104,7 @@ export function useRead<T>(path: string, initial: T) {
   ) : q.isLoading ? (
     <p>Loading…</p>
   ) : null;
-  return { data: q.data ?? initial, feedback };
+  return { data: q.data ?? initial, feedback, refresh: q.refetch, fetching: q.isFetching, ready: q.isSuccess };
 }
 export function useWrite() {
   const client = useQueryClient();

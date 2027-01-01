@@ -92,7 +92,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
                   <span className="material-symbols-outlined text-[18px]">
                     {item.icon}
                   </span>
-                  <span className="truncate">{item.label}</span>
+                  <span className="min-w-0 whitespace-normal leading-5">{item.label}</span>
                 </Link>
               );
             })}

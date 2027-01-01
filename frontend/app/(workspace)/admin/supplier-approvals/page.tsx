@@ -72,6 +72,42 @@ export default function SupplierApprovalsPage() {
       <div className="space-y-4">
         {w.feedback}
         {q.feedback}
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-sm text-ink-secondary">
+            {q.ready
+              ? `${apps.filter((app) => app.status === "PENDING").length} pending · ${apps.length} verified applications`
+              : ""}
+          </span>
+          <Button
+            variant="outline"
+            disabled={q.fetching}
+            onClick={() => void q.refresh()}
+          >
+            {q.fetching ? "Refreshing…" : "Refresh"}
+          </Button>
+        </div>
+        {q.ready && !apps.some((app) => app.status === "PENDING") && (
+          <Card className="p-8 text-center space-y-2">
+            <span
+              className="material-symbols-outlined text-primary"
+              aria-hidden="true"
+            >
+              storefront
+            </span>
+            <h2 className="font-semibold text-ink">
+              No pending supplier applications
+            </h2>
+            <p className="text-sm text-ink-secondary">
+              New applications appear here after suppliers verify their email.
+            </p>
+            <Link
+              href="/admin/users"
+              className="inline-block text-sm text-primary hover:underline"
+            >
+              View user accounts →
+            </Link>
+          </Card>
+        )}
         {apps.map((app) => (
           <Card key={app.id} className="p-5 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
@@ -103,6 +139,7 @@ export default function SupplierApprovalsPage() {
                 <div className="flex items-center gap-2">
                   <Button
                     size="sm"
+                    disabled={w.busy}
                     onClick={() => updateStatus(app.id, "APPROVED")}
                   >
                     Approve
@@ -110,7 +147,7 @@ export default function SupplierApprovalsPage() {
                   <Button
                     size="sm"
                     variant="danger"
-                    disabled={!reasons[app.id]?.trim()}
+                    disabled={w.busy || !reasons[app.id]?.trim()}
                     onClick={() => updateStatus(app.id, "REJECTED")}
                   >
                     Reject

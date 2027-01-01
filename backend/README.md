@@ -82,3 +82,9 @@ python tests/browser/live.py
 ```
 
 The test reads real invitation and verification emails from Mailpit. Each role gets its own browser context. Start with fresh test services for each run.
+
+### Four Chrome windows on Windows
+
+For a local test installation only, run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\start-demo.ps1` from the repo root. Requires Docker Desktop, Java 25, Bun, Python 3 with pip and venv, Google Chrome and the default local ports. Use only with private local services, the default admin@retailflow.test bootstrap and no external database or mail overrides. Stop old frontend processes before updating. The launcher reuses running servers and installs Playwright in a dedicated local virtual environment.
+
+The launcher reads new messages from Mailpit, authenticates as the demo administrator and creates a branch if none exists. It invites missing manager and cashier accounts, registers the demo supplier, resends unresolved invitations and approves the pending supplier@retailflow.test application. Those changes persist. It leaves rejected and suspended accounts alone. Each role gets a dedicated profile under %LOCALAPPDATA%\RetailFlow\ChromeProfiles and a recipient search in the same local inbox. Filters provide no mailbox isolation. Keep the terminal open. Press Enter there to close demo browsers. Stop the server terminals separately with Ctrl+C.
