@@ -14,10 +14,10 @@ import { MetricCard, Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 
-import { formatCurrency } from "@/lib/utils";
+
 
 export default function CashierDashboardPage() {
-  const { cashier, user } = useScope();
+  const { cashier, user, formatCurrency } = useScope();
   const q = useRead<Sales>(cashier + "/sales?day=" + today(), {
     transactions: [],
     summary: [],

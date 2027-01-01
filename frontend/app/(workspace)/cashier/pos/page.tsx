@@ -11,7 +11,7 @@ import { useCartStore } from "@/stores/useCartStore";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
-import { formatCurrency } from "@/lib/utils";
+
 
 export default function PointOfSalePage() {
   const [search, setSearch] = useState("");
@@ -19,7 +19,7 @@ export default function PointOfSalePage() {
     useCartStore();
   const totals = getTotals();
 
-  const { cashier } = useScope();
+  const { cashier, formatCurrency } = useScope();
   const result = useRead<ProductRow[]>(cashier + "/products", []);
   const catalog: Product[] = API_CONFIG.useMocks
     ? MOCK_PRODUCTS

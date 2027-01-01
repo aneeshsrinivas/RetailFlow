@@ -14,10 +14,10 @@ import { MetricCard, Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 
-import { formatCurrency } from "@/lib/utils";
+
 
 export default function ManagerDashboardPage() {
-  const { manager } = useScope();
+  const { manager, formatCurrency } = useScope();
   const q = useRead<Report | null>(
     manager + "/reports?from=" + month() + "&to=" + today(),
     null,

@@ -1,5 +1,6 @@
 "use client";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
+import { formatCurrency } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest, API_CONFIG } from "@/services/api-client";
 import { Button } from "@/components/ui/Button";
@@ -44,6 +45,7 @@ export type Vendor = {
   categories: string;
 };
 export type Sale = {
+  currency?: string | null;
   id: string;
   sold_at: string;
   subtotal: number;
@@ -55,7 +57,7 @@ export type Sale = {
 };
 export type Sales = {
   transactions: Sale[];
-  summary: { payment: string; transactions: number; total: number }[];
+  summary: { currency?: string | null; payment: string; transactions: number; total: number }[];
 };
 export type Report = {
   daily: {
@@ -80,6 +82,7 @@ export function useScope() {
   return {
     user,
     store,
+    formatCurrency: (amount: number) => formatCurrency(amount, user?.currency),
     manager: "/manager/" + store,
     cashier: "/cashier/" + store,
   };
@@ -141,15 +144,29 @@ export function useWrite() {
     },
   };
 }
+const moneyColumns = new Set(["price","cost","subtotal","discount","tax","total","collected","revenue","gross_profit","operating_profit","cogs","expenses"]);
+
 export function Grid<T extends object>({
+  currency,
   rows,
   columns,
   action,
 }: {
+  currency?: string | null;
   rows: T[];
   columns: (keyof T & string)[];
   action?: (row: T) => ReactNode;
 }) {
+  const { user } = useAuth();
+  function display(row: T, column: keyof T & string) {
+    const value = row[column];
+    const code = "currency" in row ? row.currency : currency;
+    if (moneyColumns.has(column) && typeof value === "number") {
+      if (code === null) return value.toFixed(2);
+      return formatCurrency(value, typeof code === "string" ? code : user?.currency);
+    }
+    return String(value ?? "—");
+  }
   return (
     <Card className="overflow-x-auto">
       <table className="text-left text-sm w-full">
@@ -168,7 +185,7 @@ export function Grid<T extends object>({
             <tr key={i} className="border-t border-outline-subtle">
               {columns.map((c) => (
                 <td key={c} className="p-4 tabular-nums">
-                  {String(r[c] ?? "—")}
+                  {display(r,c)}
                 </td>
               ))}
               {action && (

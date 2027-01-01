@@ -122,6 +122,7 @@ public class AuthService {
         stores,
         stores.isEmpty() ? null : stores.getFirst(),
         account.getSupplierId(),
+        accounts.currency(account.getOrganizationId()),
         RolePermissions.forRole(account.getRole()),
         now,
         now.plus(SESSION_LIFETIME));

@@ -40,8 +40,8 @@ class BillingController {
             day),
         "summary",
         db.list(
-            "select payment,count(*) as transactions,sum(total) as total from sales where"
-                + " store_id=? and cashier=? and sold_at::date=? group by payment",
+            "select payment,currency,count(*) as transactions,sum(total) as total from sales where"
+                + " store_id=? and cashier=? and sold_at::date=? group by payment,currency",
             store,
             a.id(),
             day));

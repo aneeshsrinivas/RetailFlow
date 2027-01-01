@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter, useParams } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { useCartStore } from "@/stores/useCartStore";
-import { formatCurrency } from "@/lib/utils";
+
 import {
   Grid,
   Entry,
@@ -30,7 +30,7 @@ type Invoice = {
   }[];
 };
 export default function Cashier({ id }: { id: string }) {
-  const { cashier } = useScope(),
+  const { cashier, formatCurrency } = useScope(),
     router = useRouter(),
     params = useParams();
   const { items, clearCart, getTotals, saleId } = useCartStore();
@@ -152,6 +152,7 @@ export default function Cashier({ id }: { id: string }) {
             columns={["id", "payment", "subtotal", "discount", "tax", "total"]}
           />
           <Grid
+            currency={invoice.data.sale.currency}
             rows={invoice.data.items}
             columns={["name", "quantity", "price", "discount", "tax", "total"]}
           />

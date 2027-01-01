@@ -3,3 +3,5 @@ databaseChangeLog:
       file: db/changelog/001-initial-auth-schema.sql
   - include:
       file: db/changelog/002-retail.sql
+  - include:
+      file: db/changelog/003-sale-currency.sql

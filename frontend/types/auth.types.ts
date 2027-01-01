@@ -7,6 +7,7 @@ export interface AuthenticatedUser {
   role: UserRole;
   status: AccountStatus;
   organizationId: string;
+  currency?: string;
   assignedStoreIds: string[];
   activeStoreId?: string;
   supplierId?: string;

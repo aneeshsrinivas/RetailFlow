@@ -37,7 +37,9 @@ class RetailFlowTest {
     String ddl =
         Files.readString(Path.of("src/main/resources/db/changelog/001-initial-auth-schema.sql"))
             + "\n"
-            + Files.readString(Path.of("src/main/resources/db/changelog/002-retail.sql"));
+            + Files.readString(Path.of("src/main/resources/db/changelog/002-retail.sql"))
+            + "\n"
+            + Files.readString(Path.of("src/main/resources/db/changelog/003-sale-currency.sql"));
     tx.executeWithoutResult(
         status -> {
           status.setRollbackOnly();

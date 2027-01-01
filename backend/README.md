@@ -69,3 +69,16 @@ The frontend uses Spring APIs in live mode. To start both services from the proj
 ## Browser regression
 
 From frontend, run `bun test`, `bun run typecheck`, `bun run typecheck:tests`, `bun run build` and `bun run start --hostname 127.0.0.1`. In another frontend terminal, install Python Playwright in a virtual environment with `python -m pip install playwright`, then `python -m playwright install chromium` and `python tests/browser/routes.py`. The browser suite intercepts API traffic with fixtures to exercise route rendering, navigation, access restrictions and the checkout request. Run the PostgreSQL test and the demo workflow separately for real service verification.
+
+### Live four-role regression
+
+Use a **fresh disposable local database**, isolated Redis and an empty local Mailpit inbox on port 8026. This test creates accounts, inventory, a purchase order and a cash sale, and changes settings and account status. Keep the data separate from any store or demo you want to retain. Use the backend setup above with `RETAILFLOW_ADMIN_EMAIL=admin@retailflow.test` and SMTP pointed to Mailpit. Start Spring on 8080 and the production frontend on 127.0.0.1 port 3000 with mocks disabled. With Python Playwright and Chromium installed as above, run from frontend in PowerShell.
+
+```powershell
+$env:RF_LIVE_TEST = "1"
+$env:RF_ORIGIN = "http://127.0.0.1:3000"
+$env:RETAILFLOW_ADMIN_EMAIL = "admin@retailflow.test"
+python tests/browser/live.py
+```
+
+The test reads real invitation and verification emails from Mailpit. Each role gets its own browser context. Start with fresh test services for each run.

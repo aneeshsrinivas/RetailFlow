@@ -93,8 +93,9 @@ public class BillingService {
       tax = tax.add(vat);
     }
     db.update(
-        "insert into sales(id,store_id,cashier,payment,reference,subtotal,discount,tax,total)"
-            + " values(?,?,?,?,?,?,?,?,?)",
+        "insert into sales(id,store_id,cashier,payment,reference,subtotal,discount,tax,total,currency)"
+            + " values(?,?,?,?,?,?,?,?,?,(select coalesce(settings->>'currency','USD')"
+            + " from organizations where id=?))",
         r.saleId(),
         store,
         a.id(),
@@ -103,7 +104,8 @@ public class BillingService {
         subtotal,
         discount,
         tax,
-        subtotal.subtract(discount).add(tax));
+        subtotal.subtract(discount).add(tax),
+        a.org());
     for (var l : lines) {
       db.update(
           "insert into sale_items(sale_id,product_id,name,quantity,price,cost,discount,tax)"

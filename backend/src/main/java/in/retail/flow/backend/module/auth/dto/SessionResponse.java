@@ -16,6 +16,7 @@ public record SessionResponse(
     List<String> assignedStoreIds,
     String activeStoreId,
     String supplierId,
+    String currency,
     List<String> permissions,
     Instant issuedAt,
     Instant expiresAt) {}

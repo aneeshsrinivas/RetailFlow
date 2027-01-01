@@ -21,6 +21,11 @@ public interface AccountRepository extends JpaRepository<Account, UUID> {
       nativeQuery = true)
   java.util.List<String> stores(UUID account);
 
+  @Query(
+      value = "select coalesce(settings->>'currency','USD') from organizations where id=:org",
+      nativeQuery = true)
+  String currency(UUID org);
+
   @Modifying
   @Query(
       "update Account a set a.emailVerifiedAt = :now, a.updatedAt = :now"
